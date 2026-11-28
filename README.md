@@ -30,11 +30,11 @@ npm test
 npm run build:site
 ```
 
-The CI workflow runs the offline regression suite and static checks, then deploys the generated `site/` preview to GitHub Pages from `main`.
+The CI workflow runs checks and builds the demo on GitHub-hosted runners. Pushes to `main` publish the static walkthrough to GitHub Pages. After GitHub reports the current `main` commit passed validation, a local updater on the production Mac deploys the Node application to [fieldnote.proairesis.digital](https://fieldnote.proairesis.digital/).
 
-## Deployment boundary
+## Deployment
 
-GitHub Pages hosts only the static preview. The local Node application uses filesystem persistence, account sessions, and an optional private AI gateway; it is not deployed by the Pages workflow. A hosted production backend needs a separately chosen server, durable storage, and its own secret configuration.
+The application is intended to run on a Mac mini behind the existing Sydney HTTPS relay. Its Node server handles accounts, data, and API requests; it stores production data in a separate private directory outside this repository. GitHub Pages remains the static fictional walkthrough. The deployment pipeline does not publish production data or AI credentials. AI generation stays unavailable until a server-side gateway is explicitly configured. See [production deployment](docs/deployment.md) for setup and current readiness.
 
 All sample businesses and customer messages in `site/` are fictional. Runtime data, local harness files, uploaded material, secrets, and internal acceptance notes are excluded from the public repository.
 

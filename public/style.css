@@ -38,6 +38,8 @@ body {
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name { font-weight: 700; font-size: 15px; }
 .brand-sub { font-size: 11px; color: var(--muted); }
+.demo-nav-link { margin-left: auto; margin-right: 14px; color: var(--brand); font-size: 12px; font-weight: 600; text-decoration: none; }
+.demo-nav-link:hover { text-decoration: underline; }
 .account-menu { display: flex; align-items: center; }
 .account-row { display: flex; align-items: center; gap: 10px; }
 .actor-email { font-size: 13px; color: var(--ink); font-weight: 600; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
