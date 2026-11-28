@@ -1,0 +1,33 @@
+Fieldnote 85389a7 / Workbench 0540729
+Run date: 2026-11-29 AEDT (UTC+11)
+Excerpts selected from terminal output and the matching local Workbench session.
+Credentials, group ID and unrelated logs are omitted.
+
+OFFLINE — simulated Telegram and model
+Fieldnote route test: 1 pass, 0 fail.
+Bridge smoke test receipt: status=completed, provider=simulated, telegram=simulated.
+Bridge smoke test receipt: status=harness_unavailable, telegram=simulated.
+
+LIVE — @FieldnoteHarnessJoeBot
+Fieldnote startup:
+Fieldnote Studio listening on http://127.0.0.1:4327
+
+First attempt: Telegram displayed "Fieldnote could not run this request through Harness."
+Follow-up local /health check returned HTTP 000; port 4327 had no listener.
+The reason the first Fieldnote process exited was not established.
+
+Successful retry, Fieldnote terminal:
+Fieldnote Telegram job a91da02fbb41c833d5e6f3d5f087e5ecb1717925448589e41ef56e0c662dbed3 0aebd703-601f-4862-a4c3-0bc4be1e45bb running
+Fieldnote Telegram job a91da02fbb41c833d5e6f3d5f087e5ecb1717925448589e41ef56e0c662dbed3 0aebd703-601f-4862-a4c3-0bc4be1e45bb completed
+
+Bot log:
+Fieldnote job a91da02fbb41c833d5e6f3d5f087e5ecb1717925448589e41ef56e0c662dbed3: replied to Telegram message 4
+
+Workbench session:
+Session ID: 0aebd703-601f-4862-a4c3-0bc4be1e45bb
+Created: 2026-11-28T22:50:02.843Z
+Updated: 2026-11-28T22:50:05.394Z
+Assistant tool call: finish_turn
+Session error: none
+
+Old @AgentausTestBot: no operator logs available for the 09:35 AEDT request.

@@ -225,3 +225,29 @@ deployment were outside that acceptance run.
   token, and terminal A uses the selected profile ID.
 - **Bot does not respond.** Check terminal C, the linked group ID, and the
   full addressed command. Use one polling instance for this test Bot.
+
+## Joe's WSL2 verification on 29 November 2026
+
+| Item | Tested version |
+| --- | --- |
+| Fieldnote Studio and Telegram Bot code | `menjunyi/fieldnote-studio`, `feat/telegram-harness` at `85389a7`. Bot entry point: `telegram-agentaus/bot.py --fieldnote`. |
+| AgentAU Workbench | `menjunyi/agentau-workbench`, `feat/verified-dag` at `0540729`. |
+| Environment | Windows with Ubuntu WSL2, Node.js 24.22.3, Python 3.14.4, Lima 2.2.1 and QEMU/KVM. Fieldnote used loopback port 4327 and Workbench used loopback port 8820. |
+| Live test Bot | `@FieldnoteHarnessJoeBot` (Fieldnote Harness Test), temporarily added to Agentaus Test Group. |
+
+### Offline checks
+
+- In the Fieldnote checkout, run `node --test tests/harness-telegram.test.js`. The one route test passed. It verifies that the bridge forwards only confirmed facts and uses the same stable key for the status request.
+- In the Workbench checkout, run `node tests/fieldnote-bridge-smoke.mjs /absolute/path/to/fieldnote-studio`. The simulated Telegram and model checks returned both `completed` and `harness_unavailable`. These checks did not use real Telegram or Agentaus.
+
+### Live Telegram result
+
+1. Start the local Harness with profile `demo`, then start Fieldnote and the Bot as above. Bind the test group to an isolated test brand with two confirmed facts: a maximum of eight guests and at least two days' advance notice.
+2. In the test group, send `/ask@FieldnoteHarnessJoeBot What is the maximum group booking size, and how far in advance should I request it?`
+3. At **09:50 AEDT**, the Bot replied to the original Telegram message with the correct maximum and notice period. The Fieldnote job moved from `running` to `completed`. The corresponding Workbench session was `0aebd703-601f-4862-a4c3-0bc4be1e45bb` and its saved messages contain a `finish_turn` tool call.
+
+The first live attempt produced “Fieldnote could not run this request through Harness.” At the time of investigation, the local Fieldnote process no longer listened on port 4327. The successful attempt followed a Fieldnote restart. This run did not establish why the first Fieldnote process exited. The Bot was removed from the group after the test at **09:51 AEDT**.
+
+The separate **09:35 AEDT** request to the pre-existing `@AgentausTestBot` received no visible reply at the time of inspection. Its operator's logs were unavailable to this run, so its failure and recovery remain unverified.
+
+[Telegram reply screenshot](docs/evidence/telegram-harness-20261129/telegram-reply.png) · [Redacted log excerpts](docs/evidence/telegram-harness-20261129/redacted-logs.txt)
