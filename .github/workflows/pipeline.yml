@@ -1,4 +1,4 @@
-name: Validate and publish demo
+name: Validate and deploy Fieldnote
 
 on:
   push:
@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   validate:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -19,30 +20,60 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - name: Check JavaScript syntax and site references
         run: npm run check
       - name: Run isolated regression suite
         run: npm test
       - name: Build static demo
         run: npm run build:site
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
 
-  deploy:
-    if: github.event_name != 'pull_request'
+  publish-demo:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: validate
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build static demo
+        run: npm run build:site
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: Publish static demo
         id: deployment
         uses: actions/deploy-pages@v5
+
+  deploy:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: validate
+    timeout-minutes: 10
+    runs-on: [self-hosted, macOS, fieldnote-deploy]
+    permissions:
+      contents: read
+    environment:
+      name: production
+    concurrency:
+      group: fieldnote-production
+      cancel-in-progress: false
+    steps:
+      - name: Check out production source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Deploy the application on the Mac host
+        run: bash scripts/deploy-production.sh

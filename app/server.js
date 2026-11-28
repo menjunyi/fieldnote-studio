@@ -19,16 +19,20 @@ const digest = require('../lib/digest');
 const PORT = Number(process.env.PORT || 4327);
 const DATA_DIR = process.env.FIELDNOTE_DATA_DIR || process.env.NEXORA_DATA_DIR || path.join(__dirname, '..', 'data');
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const SITE_DIR = path.join(__dirname, '..', 'site');
 
 // Session cookie name and signer secret.
 // Dedicated to this app (NOT the generic "sid") so cookies from another service
 // on a different port cannot be reused here, and a fixed opaque secret is used to
 // derive session identifiers (never the port number).
 const SESSION_COOKIE = 'nexora_agentau_sid';
-// Fixed mirror Host headers allowed to reach this server. The preview forwarder
-// and the in-app client both use these two values; anything else (production
-// hosts, proxy headers, CORS preflights) is rejected at the boundary.
-const ALLOWED_HOSTS = new Set(['127.0.0.1:4327', 'localhost:4327']);
+// Exact Host and Origin allowlists. Local preview values are the default;
+// production supplies its HTTPS host and origin through the environment.
+const csvSetting = (key, fallback) => (process.env[key] || fallback).split(',').map((value) => value.trim()).filter(Boolean);
+const ALLOWED_HOSTS = new Set(csvSetting('FIELDNOTE_ALLOWED_HOSTS', '127.0.0.1:4327,localhost:4327'));
+const ALLOWED_ORIGINS = new Set(csvSetting('FIELDNOTE_ALLOWED_ORIGINS', Array.from(ALLOWED_HOSTS, (host) => 'http://' + host).join(',')));
+const SECURE_COOKIES = process.env.FIELDNOTE_SECURE_COOKIES === '1';
+const COOKIE_ATTRIBUTE = SECURE_COOKIES ? '; Secure' : '';
 
 // In-memory session token cache (tokens also persisted in store; this map keeps
 // lookups cheap and is rebuilt on restart from the store).
@@ -70,12 +74,12 @@ function createApp(opts) {
   }
 
   function setSession(res, token) {
-    const value = `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax`;
+    const value = `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax${COOKIE_ATTRIBUTE}`;
     res.setHeader('Set-Cookie', value);
   }
 
   function clearSession(res) {
-    res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+    res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${COOKIE_ATTRIBUTE}`);
   }
 
   // Content-Security-Policy: frontend is fully self-contained (all assets local,
@@ -108,7 +112,9 @@ function createApp(opts) {
       // For an allowed Host, the Origin must be raw http:// + the SAME allowed
       // Host value. Any other Origin (bare host, different scheme, path, or the
       // localhost/127 cross-pair) is rejected.
-      const pairAllowed = hostAllowed && rawOrigin === 'http://' + host;
+      const pairAllowed = hostAllowed && ALLOWED_ORIGINS.has(rawOrigin) && (() => {
+        try { return new URL(rawOrigin).host === host; } catch (e) { return false; }
+      })();
       const boundaryOk = (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS')
         ? hostAllowed
         : pairAllowed;
@@ -162,7 +168,7 @@ function createApp(opts) {
         req.sessionUser = getSessionUser(req);
         req.urlObj = url;
 
-        const staticMatch = url.pathname.startsWith('/public/') || url.pathname === '/';
+        const staticMatch = url.pathname.startsWith('/public/') || url.pathname === '/' || url.pathname === '/demo' || url.pathname.startsWith('/demo/');
         if (url.pathname === '/health') {
           sendJson(res, 200, { status: 'ok', service: 'fieldnote-studio', port: PORT });
           return;
@@ -170,8 +176,12 @@ function createApp(opts) {
         if (url.pathname === '/favicon.ico') {
           res.writeHead(204); res.end(); return;
         }
+        if (url.pathname === '/demo') {
+          res.writeHead(308, { Location: '/demo/' }); res.end(); return;
+        }
         if (staticMatch) {
-          serveStatic(res, url.pathname);
+          if (url.pathname.startsWith('/demo/')) serveStatic(res, url.pathname, SITE_DIR, '/demo/');
+          else serveStatic(res, url.pathname);
           return;
         }
 
@@ -228,11 +238,13 @@ function createApp(opts) {
   return { server, store, port: PORT };
 }
 
-function serveStatic(res, pathname) {
-  const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/public\//, '');
+function serveStatic(res, pathname, rootDir = PUBLIC_DIR, prefix = '/public/') {
+  const rel = pathname === '/' || pathname === prefix
+    ? 'index.html'
+    : pathname.startsWith(prefix) ? pathname.slice(prefix.length) : pathname.replace(/^\/public\//, '');
   const safe = path.normalize(rel).replace(/^(\.\.(\/|\\))+/, '');
-  const file = path.join(PUBLIC_DIR, safe);
-  if (!file.startsWith(PUBLIC_DIR)) { sendJson(res, 403, { error: 'forbidden' }); return; }
+  const file = path.join(rootDir, safe);
+  if (!file.startsWith(rootDir)) { sendJson(res, 403, { error: 'forbidden' }); return; }
   fs.readFile(file, (err, data) => {
     if (err) { sendJson(res, 404, { error: 'not_found' }); return; }
     const ext = path.extname(file).toLowerCase();

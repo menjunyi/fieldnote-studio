@@ -8,7 +8,7 @@
   },
   "scripts": {
     "check": "node scripts/check.mjs",
-    "test": "node --test tests/m03-citation-pairing.test.js tests/m03-modes.test.js tests/m03-retention.test.js tests/m03-storage-fix.test.js tests/request-boundary.test.js",
+    "test": "node --test tests/m03-citation-pairing.test.js tests/m03-modes.test.js tests/m03-retention.test.js tests/m03-storage-fix.test.js tests/production-boundary.test.js tests/request-boundary.test.js",
     "build:site": "node scripts/build-site.mjs"
   }
 }
