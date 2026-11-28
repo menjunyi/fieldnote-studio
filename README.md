@@ -1,6 +1,61 @@
 # Fieldnote Studio
 
-Fieldnote Studio is a source-grounded workspace concept for turning business knowledge into clear customer conversations. This repository contains a static public walkthrough and the local-first Node application it is based on.
+Fieldnote Studio helps small businesses answer recurring customer questions in Telegram using information their team has reviewed and confirmed. Staff can ask the bot about booking limits, delivery times, or what a service includes without searching through documents and chat history for each question.
+
+For example, a café can record that group bookings are limited to eight guests and must be requested at least two days in advance. A staff member can ask about the booking policy in a linked Telegram group, and the bot replies to the original message with those conditions. When the business information is incomplete, the goal is to make the gap clear so staff can follow up.
+
+The Telegram integration links each test group to a business profile in Fieldnote. Fieldnote sends the question and the business’s confirmed facts to AgentAU Workbench, which calls the Agentaus API. We have verified this workflow end to end in a local WSL2 test group. The browser walkthrough below shows how source materials become reviewable facts and customer replies.
+
+## Project status and plans
+
+The Telegram prototype has been tested end to end on Ubuntu WSL2. Telegram delivered an addressed question to Fieldnote through the bot. Fieldnote loaded the confirmed facts for the linked test business, Workbench called Agentaus, and the bot returned the generated answer as a reply to the original message.
+
+| Status | Work |
+| --- | --- |
+| Verified in a live Telegram test | The bot answered a booking question using two confirmed facts: a maximum of eight guests and at least two days' notice. The matching local Harness job completed. |
+| Verified offline | The bridge completed a simulated request and returned a clear error when Harness was unavailable. |
+| Planned | Test missing or conflicting facts with real Telegram requests, and expand the scenarios to delivery, returns, and service scope. |
+| Planned | Reduce hallucinations by checking draft replies against confirmed business facts, filtering unrelated conversation history, and asking for clarification when evidence is missing or conflicting. Measure the hallucination rate and reply delivery rate before and after these changes. |
+| Planned | Add role-based access control. Members of a linked Telegram group can ask questions. Only authorized administrators can edit sensitive business facts, change bot behavior and settings, or manage group-to-business links. Enforce these checks on the server. |
+| Planned | Set up a persistent bot deployment, document who manages each linked group, and publish an invite or QR code for the team-managed bot. Keep the Workbench controller on loopback. |
+
+## Example Telegram interaction
+
+In the live test, a group member asked about the maximum booking size and how far ahead to request a booking. The test bot replied directly to the original message with the two confirmed conditions. The screenshot shows the initial service error and the successful retry after Fieldnote restarted.
+
+![Telegram screenshot showing the test bot replying that group bookings accept up to eight guests and require at least two days' advance notice](docs/images/telegram-booking-reply.png)
+
+The live result used Fieldnote Studio 85389a7 and AgentAU Workbench 0540729 on WSL2. The screenshot shows the temporary test bot @FieldnoteHarnessJoeBot, which was removed from the test group after verification.
+
+An earlier test with the team’s @AgentausTestBot shows a customer-facing draft that states the eight-person booking limit. This screenshot documents that earlier reply.
+
+![AgentausTestBot replying to the original Telegram message with an eight-person group booking limit](docs/images/agentaus-testbot-booking-reply.png)
+
+### Live test issue and retry
+
+- **09:35 AEDT, team Bot.** The request to @AgentausTestBot had no visible reply when checked. The run did not have access to that bot’s operator logs, so the cause and recovery remain unverified.
+- **09:48 AEDT, local test Bot.** @FieldnoteHarnessJoeBot replied to the original message with “Fieldnote could not run this request through Harness.” A subsequent check found that the local Fieldnote HTTP service was no longer listening. The reason the process exited remains unknown.
+- **09:50 AEDT, local retry.** After Fieldnote restarted, a new request completed in the local Harness. The bot replied to the original message with the confirmed limit of eight guests and the requirement to book at least two days ahead.
+
+![Telegram test sequence showing an unanswered team bot request, a local service error, and a successful retry after restart](docs/images/telegram-harness-error-and-retry.png)
+
+## How to use the Telegram bot
+
+### For group members
+
+1. Ask your group administrator for the team-managed bot's invite link or QR code. If you have a QR code, scan it to open the bot in Telegram.
+2. If the bot has yet to join the group, select **Add to Group** on its Telegram profile, or ask a group administrator to add it.
+3. In a group that the team has linked to a Fieldnote business profile, send an addressed command. Replace YourBotUsername with the bot's actual Telegram username.
+
+       /ask@YourBotUsername What is the maximum group size for a booking?
+
+4. Look for a reply attached to your original message.
+
+The invite or QR code opens Telegram. The team still needs to connect the group to the correct Fieldnote business profile and run the bot before it can answer.
+
+### For operators
+
+Create or select the business in Fieldnote, confirm the facts the bot may use, and link the test group's Telegram chat ID to that business. Start Workbench, Fieldnote, and the Telegram Bot on the same Linux or WSL host. Keep the BotFather token, Agentaus API key, and service tokens private. For configuration and troubleshooting, use the instructions from the tested integration revision. [Telegram and Harness setup](https://github.com/menjunyi/fieldnote-studio/blob/85389a765727dfa56d64aef302a8f7dd4f49b868/README-TELEGRAM-HARNESS.md)
 
 ## Try the public demo
 
