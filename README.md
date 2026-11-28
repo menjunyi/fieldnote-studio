@@ -22,6 +22,12 @@ node app/server.js
 
 Open `http://127.0.0.1:4327`. The local application persists to `data/` by default. Set `FIELDNOTE_DATA_DIR` to use a different private data directory. `NEXORA_DATA_DIR` is accepted as a legacy alias for the existing local service. AI generation only works when a server-side Agentaus gateway URL and key are configured; never put the key in browser code or commit it.
 
+## Telegram integration
+
+The local test bridge can submit group questions through the Harness Agent
+runtime and thread the result back to the original Telegram message. See
+[the local setup and acceptance steps](docs/telegram-integration.md).
+
 ## Development checks
 
 ```sh

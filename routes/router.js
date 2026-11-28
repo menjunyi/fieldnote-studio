@@ -4,8 +4,8 @@
 // routes, and the Reply-to-customer AI feature (gateway-backed generation,
 // revision and per-user/per-brand history). M-03 materials upload/parse/detail
 // routes are pure local parsing (no AI provider) and live under /api/materials.
+const { telegramJob } = require('../lib/harness-telegram');
 const { sendJson } = require('../lib/http');
-const { timingSafeEqual } = require('node:crypto');
 const fs = require('fs');
 const os = require('os');
 
@@ -165,32 +165,16 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
     }
 
     const genMatch = pathname.match(/^\/api\/replies\/generate\/([^/]+)$/);
-    const telegramRequest = pathname === '/api/integrations/telegram/reply';
-    if ((genMatch || telegramRequest) && method === 'POST') {
+    if (method === 'POST' && ['/api/integrations/telegram/reply', '/api/integrations/telegram/status'].includes(pathname)) {
+      const result = await telegramJob({ pathname, body: readBody(req), authorization: req.headers.authorization, store });
+      return sendJson(res, result.status, result.body);
+    }
+    if (genMatch && method === 'POST') {
       const b = readBody(req);
-      let s;
-      let biz;
-      if (telegramRequest) {
-        const token = process.env.FIELDNOTE_TELEGRAM_BRIDGE_TOKEN;
-        const chatId = process.env.FIELDNOTE_TELEGRAM_CHAT_ID;
-        const businessId = process.env.FIELDNOTE_TELEGRAM_BUSINESS_ID;
-        if (!token || !/^-\d+$/.test(chatId || '') || !/^b\d+$/.test(businessId || '')) {
-          return sendJson(res, 503, { error: 'telegram_unavailable' });
-        }
-        const received = Buffer.from(req.headers.authorization || '');
-        const expected = Buffer.from('Bearer ' + token);
-        if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
-          return sendJson(res, 401, { error: 'unauthorized' });
-        }
-        if (b.chatId !== chatId) return forbid(res, 'This Telegram group is not linked.');
-        biz = store.getBusiness(businessId);
-        if (!biz) return sendJson(res, 404, { error: 'business_not_found' });
-      } else {
-        s = requireAuth(req, res);
-        if (!s) return true;
-        biz = replyTarget(res, s, genMatch[1]);
-        if (!biz) return true;
-      }
+      const s = requireAuth(req, res);
+      if (!s) return true;
+      const biz = replyTarget(res, s, genMatch[1]);
+      if (!biz) return true;
       if (!validQuestion(b.question)) {
         return sendJson(res, 400, { error: 'invalid_question', message: 'Customer question must be 2-2000 characters.' });
       }
@@ -203,9 +187,7 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
         // the user can add/confirm facts, and record nothing as completed.
         return sendJson(res, 422, { error: 'missing_facts', message: built.missing, missing: built.missing });
       }
-      const system = telegramRequest
-        ? built.system + '\nFor Telegram, answer the question or draft the requested business text. Use the language requested, or match the question. Apply the same confirmed-facts rules.'
-        : built.system;
+      const system = built.system;
       const result = await agentaus.chatCompletions({
         messages: [
           { role: 'system', content: system },
@@ -223,7 +205,6 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
           usage: result.usage || null,
         });
       }
-      if (telegramRequest) return sendJson(res, 200, { reply: result.reply });
       // Each NEW customer question starts a brand-new thread (Round 10): a fresh
       // threadId and version 1. store.addReply creates a new threadId when none
       // is supplied, so no threadId is passed here.

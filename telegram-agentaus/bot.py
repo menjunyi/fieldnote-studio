@@ -3,6 +3,8 @@
 import argparse
 import json
 import os
+import sqlite3
+from pathlib import Path
 import sys
 import time
 from urllib.error import HTTPError, URLError
@@ -65,15 +67,99 @@ def agentaus_reply(prompt, key, post=post_json):
     return reply
 
 
-def fieldnote_reply(prompt, chat_id, token, post=post_json):
-    data = post("Fieldnote", FIELDNOTE_ORIGIN + "/api/integrations/telegram/reply", {
-        "chatId": str(chat_id),
-        "question": prompt,
-    }, timeout=70, token=token)
-    reply = data.get("reply")
-    if not isinstance(reply, str) or not reply.strip():
-        raise ApiError("Fieldnote")
-    return reply.strip()
+class FieldnoteQueue:
+    """Durable Telegram task and reply deduplication for one polling bot."""
+
+    def __init__(self, directory, bridge, post=post_json):
+        path = Path(directory)
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o077:
+            raise SystemExit("FIELDNOTE_BOT_STATE_DIR must be an owner-private directory.")
+        self.db = sqlite3.connect(path / "jobs.sqlite3")
+        self.bridge = bridge
+        self.post = post
+        self.db.execute("""CREATE TABLE IF NOT EXISTS jobs (
+            chat_id INTEGER, message_id INTEGER, thread_id INTEGER, question TEXT,
+            started REAL, phase TEXT, job_id TEXT, reply_id INTEGER,
+            PRIMARY KEY(chat_id, message_id))""")
+
+    def enqueue(self, message, question):
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO jobs VALUES (?, ?, ?, ?, ?, 'submit', NULL, NULL)", (
+                message["chat"]["id"], message["message_id"],
+                message.get("message_thread_id") if message.get("is_topic_message") else None,
+                question, time.time(),
+            ))
+
+    def tick(self, telegram):
+        rows = self.db.execute(
+            "SELECT * FROM jobs WHERE chat_id = ? AND phase IN ('submit', 'poll') ORDER BY started",
+            (int(self.bridge[0]),),
+        ).fetchall()
+        for chat, message, thread, question, started, phase, job_id, _ in rows:
+            age = time.time() - started
+            if age >= 360:
+                text = "The Fieldnote task timed out. Please try again."
+                if job_id:
+                    text += "\nTask: " + job_id
+                self.deliver(telegram, chat, message, thread, text, job_id)
+                continue
+            if phase == "submit" and not question:
+                self.deliver(telegram, chat, message, thread, "Add your question after the /ask command.", None)
+                continue
+            data = {"chatId": str(chat), "messageId": message}
+            if phase == "submit":
+                data["question"] = question
+            try:
+                job = self.post("Fieldnote", FIELDNOTE_ORIGIN + "/api/integrations/telegram/"
+                                + ("reply" if phase == "submit" else "status"), data,
+                                timeout=5, token=self.bridge[1])
+            except ApiError as error:
+                if error.status == 422:
+                    self.deliver(telegram, chat, message, thread, "No confirmed facts are available in Fieldnote.", job_id)
+                elif error.status in (400, 401, 403, 404, 409) or (phase == "submit" and age >= 20):
+                    self.deliver(telegram, chat, message, thread, "Fieldnote could not run this request through Harness.", job_id)
+                continue
+            job_id = job.get("jobId")
+            with self.db:
+                updated = self.db.execute(
+                    "UPDATE jobs SET phase = 'poll', job_id = ?, question = '' WHERE chat_id = ? AND message_id = ? AND phase = ?",
+                    (job_id, chat, message, phase),
+                ).rowcount
+            if not updated:
+                continue
+            status = job.get("status")
+            if status == "running":
+                continue
+            text = job.get("reply") if status in ("completed", "needs_input") else None
+            if not isinstance(text, str) or not text.strip():
+                text = "Harness could not complete this request (" + str(status) + ")."
+                if job_id:
+                    text += "\nTask: " + job_id
+            self.deliver(telegram, chat, message, thread, text, job_id)
+
+    def deliver(self, telegram, chat, message, thread, text, job_id):
+        with self.db:
+            claimed = self.db.execute(
+                "UPDATE jobs SET phase = 'sending', question = '' WHERE chat_id = ? AND message_id = ? AND phase IN ('submit', 'poll')",
+                (chat, message),
+            ).rowcount
+        if not claimed:
+            return
+        payload = {"chat_id": chat, "reply_parameters": {"message_id": message}, "text": text[:4000]}
+        if thread is not None:
+            payload["message_thread_id"] = thread
+        try:
+            reply = telegram("sendMessage", payload)
+        except ApiError as error:
+            with self.db:
+                self.db.execute("UPDATE jobs SET phase = 'delivery_unknown' WHERE chat_id = ? AND message_id = ?", (chat, message))
+            print(f"Fieldnote job {job_id or message}: {error}; reply delivery unconfirmed", file=sys.stderr)
+            return
+        with self.db:
+            self.db.execute("UPDATE jobs SET phase = 'delivered', reply_id = ? WHERE chat_id = ? AND message_id = ?",
+                            (reply["message_id"], chat, message))
+        print(f"Fieldnote job {job_id or message}: replied to Telegram message {message}", flush=True)
 
 
 def group_prompt(message, username):
@@ -102,26 +188,21 @@ def group_prompt(message, username):
     return encoded.decode("utf-16-le").strip()
 
 
-def handle_message(message, username, key, telegram, post=post_json, *, bridge=None):
-    if bridge and str(message.get("chat", {}).get("id")) != bridge[0]:
+def handle_message(message, username, key, telegram, post=post_json, *, queue=None):
+    if queue and str(message.get("chat", {}).get("id")) != queue.bridge[0]:
         return
     prompt = group_prompt(message, username)
     if prompt is None:
         return
+    if queue:
+        queue.enqueue(message, prompt)
+        return
     if prompt:
         try:
-            if bridge:
-                reply = fieldnote_reply(prompt, message["chat"]["id"], bridge[1], post)
-            else:
-                reply = agentaus_reply(prompt, key, post)
+            reply = agentaus_reply(prompt, key, post)
         except ApiError as error:
             print(error, file=sys.stderr)
-            if bridge and error.status == 422:
-                reply = "网站里还没有已确认的商家资料，请先在 Fieldnote 确认资料。"
-            elif bridge:
-                reply = "暂时无法根据 Fieldnote 资料生成回复，请稍后再试。"
-            else:
-                reply = "暂时无法从 Agentaus 获取回复，请稍后再试。"
+            reply = "暂时无法从 Agentaus 获取回复，请稍后再试。"
     else:
         reply = "请在 @ 我或 /ask 命令后面加上你的问题。"
 
@@ -135,7 +216,7 @@ def handle_message(message, username, key, telegram, post=post_json, *, bridge=N
         telegram("sendMessage", {**payload, "text": reply[start:start + 4096]})
 
 
-def run_bot(token, key, *, bridge=None):
+def run_bot(token, key, *, queue=None):
     def telegram(method, payload):
         data = post_json("Telegram", f"https://api.telegram.org/bot{token}/{method}",
                          payload, timeout=35)
@@ -149,9 +230,11 @@ def run_bot(token, key, *, bridge=None):
     print(f"@{username} 已启动，正在等待群消息。", flush=True)
     offset = 0
     while True:
+        if queue:
+            queue.tick(telegram)
         try:
             updates = telegram("getUpdates", {
-                "offset": offset, "timeout": 25, "allowed_updates": ["message"],
+                "offset": offset, "timeout": 2 if queue else 25, "allowed_updates": ["message"],
             })
         except ApiError as error:
             if error.status in (401, 403, 409):
@@ -161,7 +244,7 @@ def run_bot(token, key, *, bridge=None):
             continue
         for update in updates:
             try:
-                handle_message(update.get("message", {}), username, key, telegram, bridge=bridge)
+                handle_message(update.get("message", {}), username, key, telegram, queue=queue)
             except ApiError as error:
                 print(error, file=sys.stderr)
             # Advance even if reply delivery failed to avoid repeating model calls.
@@ -208,8 +291,14 @@ def main():
         bridge = (chat_id, bridge_token)
     elif not key:
         parser.exit(2, "请设置 AGENTAUS_API_KEY，或使用 --fieldnote 模式。\n")
+    queue = None
+    if bridge:
+        directory = os.environ.get("FIELDNOTE_BOT_STATE_DIR", "").strip()
+        if not directory:
+            parser.exit(2, "Set FIELDNOTE_BOT_STATE_DIR to a private directory.\n")
+        queue = FieldnoteQueue(directory, bridge)
     try:
-        run_bot(token, key, bridge=bridge)
+        run_bot(token, key, queue=queue)
     except KeyboardInterrupt:
         print("\nBot 已停止。")
     except ApiError as error:

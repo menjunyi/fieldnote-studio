@@ -1,34 +1,59 @@
-# Telegram Integration with Fieldnote Studio
+# Telegram group replies through Harness
 
-Send `/ask@BotUsername your question` in a private test group. The Python bot forwards the question to Fieldnote running on the same computer. Fieldnote reads the linked business's latest confirmed facts and generates a reply through its configured Agentaus gateway. The bot replies to the original Telegram message. Group replies do not appear in the website's draft history.
+Run the Bot, Fieldnote, and the Harness controller on the same Linux or WSL
+host for the local acceptance test. Use a dedicated test bot and group with
+fictional facts. Keep the website and Harness repositories independent.
 
-## Run locally
+## Configuration
 
-In Fieldnote, create or select a business profile whose facts can be shared with the test group. Confirm at least one fact.
+Use the existing private startup mechanism for real values. These are example
+variable names and placeholders.
 
-- **Business ID**. While signed in, open the browser developer tools, go to the **Network** tab, and find the response to `/api/business/list`. The selected business has an `id` such as `b1`.
-- **Telegram group ID**. Stop the test bot's polling process and send a fresh `/ask@BotUsername` message in the test group. Use the Telegram Bot API's `getUpdates` method to find the negative group ID in `message.chat.id`. Handle credentials locally.
+| Process | Environment |
+| --- | --- |
+| Harness | `FIELDNOTE_HARNESS_PROJECT_ID=your-harness-profile-id`, `FIELDNOTE_HARNESS_TOKEN=your-new-local-service-token`, existing Agentaus key via the startup prompt |
+| Fieldnote | `FIELDNOTE_HARNESS_ORIGIN=http://127.0.0.1:8820`, same `FIELDNOTE_HARNESS_TOKEN`, existing `FIELDNOTE_TELEGRAM_BRIDGE_TOKEN`, `FIELDNOTE_TELEGRAM_CHAT_ID`, `FIELDNOTE_TELEGRAM_BUSINESS_ID`; use a private test `FIELDNOTE_DATA_DIR` |
+| Bot | Existing `TELEGRAM_BOT_TOKEN`, same Fieldnote bridge token and group ID, `FIELDNOTE_BOT_STATE_DIR=/absolute/path/to/private-bot-test-state` |
 
-From the repository root, open PowerShell 7.2 or later and configure the gateway and the Telegram bridge.
+The Bot state directory is created with owner-only permissions if absent.
+Keep it outside the repositories and retain it across test restarts. Fieldnote
+continues to listen at `127.0.0.1:4327` for this Bot. The Harness origin must
+use HTTP and the controller's explicit `127.0.0.1` port. Keep the three processes
+in separate terminals with their respective environment variables.
 
-```powershell
-$env:AGENTAUS_BASE_URL = '<your verified Agentaus gateway base URL>'
-$env:AGENTAUS_API_KEY = Read-Host 'Agentaus API Key' -MaskInput
-$env:FIELDNOTE_TELEGRAM_CHAT_ID = '<negative test group ID>'
-$env:FIELDNOTE_TELEGRAM_BUSINESS_ID = '<Fieldnote business ID>'
-$env:FIELDNOTE_TELEGRAM_BRIDGE_TOKEN = node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-$env:TELEGRAM_BOT_TOKEN = Read-Host 'Telegram Bot Token' -MaskInput
-$server = Start-Process -FilePath (Get-Command node).Source -ArgumentList 'app/server.js' -WindowStyle Hidden -PassThru
-python .\telegram-agentaus\bot.py --fieldnote
-```
+1. Start the existing project profile with `npm start` in Harness.
+2. Start `node app/server.js` in Fieldnote and confirm at least one fact in the
+   test business linked by its configured ID.
+3. Start `python3 -B telegram-agentaus/bot.py --fieldnote` in Fieldnote. Use one
+   polling process for the test bot.
+4. Send `/ask@YourBotUsername What is the maximum group size for a booking?`
+   in the bound Telegram test group. If the confirmed fact is eight guests,
+   the expected reply is a plain-text answer based on that fact.
 
-The website runs on local port 4327 by default. Set `FIELDNOTE_DATA_DIR` to a separate directory for testing to keep the demo data isolated. To stop the bot, press Ctrl+C. In the same window, run `Stop-Process -Id $server.Id` to stop the website process started above.
+The Bot submits the original message ID and gets a job receipt. It polls
+Fieldnote while continuing to accept group updates. The Harness run has a
+five-minute execution deadline, and the Bot stops waiting after six minutes.
+Fieldnote logs the job ID, Harness session ID, and status. The Bot logs the
+original message ID when the reply arrives. Use those records and the
+Harness session's finish event to confirm the route taken. The Harness web UI
+is optional for verification.
 
-## Verify the integration
+Repeat with Harness stopped and send a fresh message. The Bot should report
+that Fieldnote could not run the request through Harness. Restore the process,
+then send a new message to test service recovery. Check that a message in an
+unbound group is not queued. For ambiguous Telegram send failure, the queue
+records delivery as unknown and avoids sending a duplicate. Automatic retries
+of known or unknown Telegram delivery failures are outside this version.
 
-1. In Fieldnote, confirm a fictional business fact, such as a maximum group booking size of eight people.
-2. In the linked Telegram group, send `/ask@BotUsername Write a two-sentence customer reply in Chinese explaining the maximum group booking size.` Check that the bot replies to the original message and says the limit is eight people.
-3. In Fieldnote, change the limit to ten people and confirm the updated fact. Send the same request again and check that the reply now says ten.
-4. Ask about a price that has yet to be confirmed. Check that the bot says it lacks that information. Send a regular message in the linked group and mention the bot in a different group. Check that neither message receives a reply.
+## Automated checks
 
-Use a dedicated test group for this project. Linking a group makes the selected business profile's confirmed facts available for replies in that group. To run the original mode that calls Agentaus directly, start the bot without `--fieldnote`.
+Run `npm run check`, `npm test`, and `python3 -B tests/telegram-queue.test.py`.
+These use isolated test data and fake Harness or Telegram responses. They
+do not establish a successful end-to-end run with real Telegram and Agentaus.
+
+
+From the Harness checkout, run
+`node tests/fieldnote-bridge-smoke.mjs /absolute/path/to/fieldnote-studio`
+to test both local HTTP services and the Python queue together with fixture
+credentials and temporary state. It also tests the reply when Harness is
+unavailable.
