@@ -163,6 +163,17 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
       return typeof q === 'string' && q.trim().length >= 2 && q.trim().length <= 2000;
     }
 
+    function replyFailure(res, result) {
+      const status = result.code === 'insufficient_evidence' ? 422 : result.retryable ? 503 : 502;
+      return sendJson(res, status, {
+        error: 'ai_failed',
+        code: result.code,
+        message: result.message,
+        retryable: !!result.retryable,
+        usage: result.usage || null,
+      });
+    }
+
     const genMatch = pathname.match(/^\/api\/replies\/generate\/([^/]+)$/);
     if (genMatch && method === 'POST') {
       const s = requireAuth(req, res);
@@ -176,29 +187,14 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
       if (!agentaus || !agentaus.configured()) {
         return sendJson(res, 503, { error: 'unavailable', code: 'ai_gateway_unavailable', message: 'AI gateway is not configured. No reply can be generated.' });
       }
-      const built = agentaus.buildReplyPrompt(biz, b.question.trim());
+      const built = agentaus.buildReplyPrompt(biz);
       if (!built.ok) {
         // Missing/ungrounded data: do NOT invent facts. Surface a clear prompt so
         // the user can add/confirm facts, and record nothing as completed.
         return sendJson(res, 422, { error: 'missing_facts', message: built.missing, missing: built.missing });
       }
-      const result = await agentaus.chatCompletions({
-        messages: [
-          { role: 'system', content: built.system },
-          { role: 'user', content: 'Customer question:\n' + b.question.trim() },
-        ],
-        timeoutMs: 60000,
-      });
-      if (!result.ok) {
-        const status = result.retryable ? 503 : 502;
-        return sendJson(res, status, {
-          error: 'ai_failed',
-          code: result.code,
-          message: result.message,
-          retryable: !!result.retryable,
-          usage: result.usage || null,
-        });
-      }
+      const result = await agentaus.generateGroundedReply(agentaus, built, { question: b.question.trim() });
+      if (!result.ok) return replyFailure(res, result);
       // Each NEW customer question starts a brand-new thread (Round 10): a fresh
       // threadId and version 1. store.addReply creates a new threadId when none
       // is supplied, so no threadId is passed here.
@@ -223,47 +219,34 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
       const found = store.findReply(revMatch[1]);
       if (!found) { sendJson(res, 404, { error: 'not_found', message: 'Reply not found.' }); return true; }
       if (found.ownerId !== s.user.id) { forbid(res, 'You do not have access to this reply.'); return true; }
-      const biz = store.getBusiness(found.businessId);
-      if (!biz) { sendJson(res, 404, { error: 'not_found', message: 'Business not found.' }); return true; }
-      const priors = store.listReplies(s.user.id, biz.id);
-      const prior = priors.find((r) => r.id === revMatch[1]);
-      // Use the most recent question on the thread for the revision.
-      const baseQuestion = (prior && prior.question) || '';
+      const biz = replyTarget(res, s, found.businessId);
+      if (!biz) return true;
+      const prior = found.reply;
       const b = readBody(req);
-      // The revision reuses the original thread question unless a new one is given.
-      const question = validQuestion(b.question) ? b.question.trim() : baseQuestion;
+      const question = b.question === undefined ? prior.question : b.question;
       if (!validQuestion(question)) {
         return sendJson(res, 400, { error: 'invalid_question', message: 'Customer question must be 2-2000 characters.' });
       }
+      if (b.guidance !== undefined && (typeof b.guidance !== 'string' || b.guidance.length > 2000)) {
+        return sendJson(res, 400, { error: 'invalid_guidance', message: 'Revision guidance must be at most 2000 characters.' });
+      }
+      const followUp = question.trim() !== String(prior.question || '').trim();
+      const candidate = followUp ? prior.question : prior.previousQuestion;
+      const previousQuestion = validQuestion(candidate) ? candidate.trim() : undefined;
       if (!agentaus || !agentaus.configured()) {
         return sendJson(res, 503, { error: 'unavailable', code: 'ai_gateway_unavailable', message: 'AI gateway is not configured. No reply can be generated.' });
       }
-      // The operator's modification request is a system-level authoritative
-      // directive (decides this revision's language/structure/style), while the
-      // real customer question AND the prior reply stay in the user message so
-      // the model genuinely rewrites the actual prior reply.
-      const built = agentaus.buildRevisePrompt(biz, b.guidance ? String(b.guidance).trim() : '');
+      const built = agentaus.buildReplyPrompt(biz);
       if (!built.ok) {
         return sendJson(res, 422, { error: 'missing_facts', message: built.missing, missing: built.missing });
       }
-      const priorReply = (prior && prior.reply) ? String(prior.reply) : '';
-      const result = await agentaus.chatCompletions({
-        messages: [
-          { role: 'system', content: built.system },
-          { role: 'user', content: 'Revise this existing reply for the customer question. Follow all system directives exactly.\n\nCustomer question:\n' + question + '\n\nPrevious reply:\n' + priorReply },
-        ],
-        timeoutMs: 60000,
+      const result = await agentaus.generateGroundedReply(agentaus, built, {
+        question: question.trim(),
+        previousQuestion,
+        guidance: b.guidance?.trim() || '',
+        previousDraft: followUp ? undefined : String(prior.reply || '').slice(0, 2000),
       });
-      if (!result.ok) {
-        const status = result.retryable ? 503 : 502;
-        return sendJson(res, status, {
-          error: 'ai_failed',
-          code: result.code,
-          message: result.message,
-          retryable: !!result.retryable,
-          usage: result.usage || null,
-        });
-      }
+      if (!result.ok) return replyFailure(res, result);
       // Revision adds a NEW immutable version of the SAME thread (prior versions
       // retained, never overwritten). The prior threadId is passed so addReply
       // computes the next version number (after any real numbered version found,
@@ -271,11 +254,12 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
       const saved = store.addReply({
         ownerId: s.user.id,
         businessId: biz.id,
-        question,
+        question: question.trim(),
+        previousQuestion,
         reply: result.reply,
         usage: result.usage,
         status: 'revised',
-        threadId: prior ? prior.threadId : undefined,
+        threadId: prior.threadId,
         guidance: b.guidance ? String(b.guidance).trim() : null,
       });
       return sendJson(res, 201, { reply: saved });

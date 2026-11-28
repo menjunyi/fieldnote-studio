@@ -133,6 +133,16 @@
   function clearBrandUI() {
     // Used on brand switch and logout: immediately drop stale list/detail state so
     // the previous brand's rows/details can never linger or be repainted.
+    lastReply = null;
+    el.replyQuestion.value = '';
+    el.replyGuidance.value = '';
+    el.replyText.textContent = '';
+    el.replyHistoryList.innerHTML = '';
+    el.replyResult.classList.add('hidden');
+    el.replyGenerateBtn.disabled = false;
+    el.replyGenerateBtn.textContent = t('generate');
+    el.replyReviseBtn.disabled = false;
+    el.replyReviseBtn.textContent = t('revise');
     viewGen++;                    // invalidates all in-flight material async callbacks
     materials = [];
     lastMaterial = null;
@@ -256,7 +266,7 @@
       generate: 'Generate reply',
       generating: 'Generating…',
       generatedReply: 'Generated reply',
-      revise: 'Revise',
+      revise: 'Revise / follow up',
       revising: 'Revising…',
       copy: 'Copy',
       history: 'History & versions',
@@ -400,7 +410,7 @@
       generate: 'Generate reply',
       generating: 'Generating…',
       generatedReply: 'Generated reply',
-      revise: 'Revise',
+      revise: 'Revise / follow up',
       revising: 'Revising…',
       copy: 'Copy',
       history: 'History & versions',
@@ -713,9 +723,13 @@
   // ---------- reply to customer (closed loop) ----------
   function loadReplyHistory() {
     if (!current) { el.replyHistoryList.innerHTML = ''; return; }
-    api('/api/replies/list/' + current).then((data) => {
+    const brandId = current;
+    const gen = viewGen;
+    api('/api/replies/list/' + brandId).then((data) => {
+      if (gen !== viewGen || current !== brandId) return;
       renderReplyHistory(data.replies || []);
     }).catch((e) => {
+      if (gen !== viewGen || current !== brandId) return;
       // Non-fatal: show the empty state so the panel still renders.
       renderReplyHistory([]);
       if (e.status && e.status >= 400 && e.status < 500) return;
@@ -1933,11 +1947,14 @@
     if (!q) { toast('Please enter the customer question first.', 'err'); return; }
     el.replyGenerateBtn.disabled = true;
     el.replyGenerateBtn.textContent = 'Generating\u2026';
-    api('/api/replies/generate/' + current, { method: 'POST', body: { question: q } })
+    const brandId = current;
+    const gen = viewGen;
+    api('/api/replies/generate/' + brandId, { method: 'POST', body: { question: q } })
       .then((data) => {
+        if (gen !== viewGen || current !== brandId) return;
         // API returns the saved record nested under { reply: saved } (Round 10).
         const r = data.reply || {};
-        lastReply = { threadId: r.threadId, id: r.id, reply: r.reply };
+        lastReply = { threadId: r.threadId, id: r.id, reply: r.reply, businessId: current };
         el.replyText.textContent = r.reply;
         el.replyResult.classList.remove('hidden');
         toast(r.usage ? 'Generated \u00b7 ' + (r.usage.output_tokens || 0) + ' output tokens' : 'Generated', 'ok');
@@ -1952,20 +1969,25 @@
         }
       })
       .finally(() => {
+        if (gen !== viewGen) return;
         el.replyGenerateBtn.disabled = false;
         el.replyGenerateBtn.textContent = t('generate');
       });
   }
 
   function reviseReply() {
-    if (!lastReply) { toast('Generate a reply first before revising.', 'err'); return; }
+    if (!lastReply || lastReply.businessId !== current) { toast('Select or generate a reply for this brand first.', 'err'); return; }
+    const target = lastReply;
+    const gen = viewGen;
+    const question = el.replyQuestion.value.trim();
     const guidance = (el.replyGuidance && el.replyGuidance.value || '').trim();
     el.replyReviseBtn.disabled = true;
     el.replyReviseBtn.textContent = 'Revising\u2026';
-    api('/api/replies/revise/' + lastReply.id, { method: 'POST', body: guidance ? { guidance } : {} })
+    api('/api/replies/revise/' + target.id, { method: 'POST', body: { question, guidance } })
       .then((data) => {
+        if (gen !== viewGen || current !== target.businessId || lastReply !== target) return;
         const r = data.reply || {};
-        lastReply = { threadId: r.threadId, id: r.id, reply: r.reply };
+        lastReply = { threadId: r.threadId, id: r.id, reply: r.reply, businessId: current };
         el.replyText.textContent = r.reply;
         if (el.replyGuidance) el.replyGuidance.value = '';
         toast(r.usage ? 'Revised \u00b7 ' + (r.usage.output_tokens || 0) + ' output tokens' : 'Revised', 'ok');
@@ -1974,6 +1996,7 @@
       })
       .catch((e) => toast(e.message, 'err'))
       .finally(() => {
+        if (gen !== viewGen) return;
         el.replyReviseBtn.disabled = false;
         el.replyReviseBtn.textContent = t('revise');
       });
@@ -1991,7 +2014,7 @@
     if (el.replyResult) el.replyResult.classList.remove('hidden');
     if (el.replyGuidance) { el.replyGuidance.value = ''; el.replyGuidance.focus(); }
     // Revising re-targets the selected version (not just the latest).
-    lastReply = { threadId: r.threadId, id: r.id, reply: r.reply };
+    lastReply = { threadId: r.threadId, id: r.id, reply: r.reply, businessId: current };
     toast('Loaded ' + r.id + ' into the editor. Type a change below and click Revise.', 'ok');
   }
 
