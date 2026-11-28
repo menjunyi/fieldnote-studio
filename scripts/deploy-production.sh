@@ -54,6 +54,20 @@ if [[ ! -x "$NODE_BIN" ]] || [[ "$($NODE_BIN --version)" != v24.* ]]; then
   echo "The verified Node.js 24 runtime is unavailable." >&2
   exit 2
 fi
+PLIST_BACKUP=""
+if [[ -f "$PLIST" ]]; then
+  PLIST_BACKUP="$(mktemp "$INSTALL_ROOT/.launchagent-previous.XXXXXX")"
+  cp "$PLIST" "$PLIST_BACKUP"
+fi
+cleanup_plist_backup() {
+  /usr/bin/python3 - "$PLIST_BACKUP" <<'PY'
+import pathlib
+import sys
+if sys.argv[1]:
+    pathlib.Path(sys.argv[1]).unlink(missing_ok=True)
+PY
+}
+trap cleanup_plist_backup EXIT
 python3 - "$PLIST" "$NODE_BIN" "$CURRENT" "$DATA_DIR" "$LOG_DIR" "$PORT" "$DOMAIN" <<'PY'
 import os
 import plistlib
@@ -112,8 +126,17 @@ restore_previous() {
   echo "Production health check failed; restoring the previous release." >&2
   launchctl bootout "$RUNNER_LABEL" "$PLIST" >/dev/null 2>&1 || true
   if [[ -n "$PREVIOUS" ]]; then switch_to "$PREVIOUS"; else rm -f "$CURRENT"; fi
-  launchctl bootstrap "$RUNNER_LABEL" "$PLIST" >/dev/null 2>&1 || true
-  launchctl kickstart -k "$RUNNER_LABEL/$SERVICE_LABEL" >/dev/null 2>&1 || true
+  if [[ -n "$PLIST_BACKUP" ]]; then
+    cp "$PLIST_BACKUP" "$PLIST"
+    launchctl bootstrap "$RUNNER_LABEL" "$PLIST" >/dev/null 2>&1 || true
+    launchctl kickstart -k "$RUNNER_LABEL/$SERVICE_LABEL" >/dev/null 2>&1 || true
+  else
+    /usr/bin/python3 - "$PLIST" <<'PY'
+import pathlib
+import sys
+pathlib.Path(sys.argv[1]).unlink(missing_ok=True)
+PY
+  fi
   exit 1
 }
 
