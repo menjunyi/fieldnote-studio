@@ -26,7 +26,8 @@ Open `http://127.0.0.1:4327`. The local application persists to `data/` by defau
 
 The local test bridge can submit group questions through the Harness Agent
 runtime and thread the result back to the original Telegram message. See
-[the local setup and acceptance steps](docs/telegram-integration.md).
+[the complete English setup and live test walkthrough](README-TELEGRAM-HARNESS.md)
+and [the integration reference](docs/telegram-integration.md).
 
 ## Development checks
 
