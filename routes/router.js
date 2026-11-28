@@ -250,7 +250,7 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
       const result = await agentaus.chatCompletions({
         messages: [
           { role: 'system', content: built.system },
-          { role: 'user', content: 'Revise this existing reply for the customer question. Follow all system directives exactly.\n\nCustomer question:\n' + question + '\n\nPrevious reply:\n' + priorReply },
+          { role: 'user', content: 'Rewrite the previous reply using the confirmed facts and the operator request.\n\nCustomer question (context only):\n' + question + '\n\nPrevious reply (content to rewrite):\n' + priorReply + '\n\nOperator revision request:\n' + String(b.guidance || '').trim() },
         ],
         timeoutMs: 60000,
       });
