@@ -166,10 +166,14 @@ textarea { resize: vertical; }
 
 /* Responsive */
 @media (max-width: 767px) {
-  .topbar { padding: 10px 12px; }
+  .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 10px; }
+  .brand { flex-shrink: 0; }
+  .demo-nav-link { max-width: 48%; margin-right: 0; text-align: right; }
+  .account-menu { width: 100%; min-width: 0; }
+  .account-row { width: 100%; min-width: 0; }
   .brand-sub { display: none; }
   .actor-role { display: none; }
-  .actor-email { max-width: 52vw; }
+  .actor-email { flex: 1; min-width: 0; max-width: none; }
   .main { padding: 14px 12px 32px; }
 }
 @media (min-width: 768px) {
