@@ -33,7 +33,7 @@ if [[ ! -d "$RELEASE" ]]; then
   STAGING="$RELEASES/.staging-$GITHUB_SHA-$$"
   trap 'rm -rf "${STAGING:-}"' EXIT
   mkdir -p "$STAGING"
-  for directory in app lib routes public site; do
+  for directory in app lib routes public site scripts; do
     cp -R "$REPOSITORY_ROOT/$directory" "$STAGING/$directory"
   done
   cp "$REPOSITORY_ROOT/package.json" "$STAGING/package.json"

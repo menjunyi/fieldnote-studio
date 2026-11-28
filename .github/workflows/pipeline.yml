@@ -55,25 +55,3 @@ jobs:
       - name: Publish static demo
         id: deployment
         uses: actions/deploy-pages@v5
-
-  deploy:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-    needs: validate
-    timeout-minutes: 10
-    runs-on: [self-hosted, macOS, fieldnote-deploy]
-    permissions:
-      contents: read
-    environment:
-      name: production
-    concurrency:
-      group: fieldnote-production
-      cancel-in-progress: false
-    steps:
-      - name: Check out production source
-        uses: actions/checkout@v7
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: Deploy the application on the Mac host
-        run: bash scripts/deploy-production.sh
