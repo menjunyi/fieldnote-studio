@@ -2,6 +2,28 @@
 set -euo pipefail
 umask 077
 
+if [[ "${FIELDNOTE_DEPLOY_LOCK_HELD:-}" != 1 ]]; then
+  exec /usr/bin/python3 - "$0" "$@" <<'PY'
+import fcntl
+import os
+import pathlib
+import subprocess
+import sys
+
+root = pathlib.Path.home() / '.local/share/fieldnote-studio'
+root.mkdir(parents=True, exist_ok=True, mode=0o700)
+descriptor = os.open(root / 'deploy.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+with os.fdopen(descriptor, 'a') as lock:
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print('A Fieldnote deployment is already in progress.')
+        sys.exit(0)
+    result = subprocess.run(['/bin/bash', sys.argv[1], *sys.argv[2:]], env={**os.environ, 'FIELDNOTE_DEPLOY_LOCK_HELD': '1'})
+    sys.exit(result.returncode)
+PY
+fi
+
 REPOSITORY="menjunyi/fieldnote-studio"
 REPOSITORY_URL="https://github.com/$REPOSITORY.git"
 API_URL="https://api.github.com/repos/$REPOSITORY/actions/workflows/pipeline.yml/runs?branch=main&event=push&status=success&per_page=1"
