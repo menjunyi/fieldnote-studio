@@ -154,15 +154,16 @@
             <div id="material-detail-hash" class="m-meta"></div>
             <pre id="material-detail-text" class="material-detail-text"></pre>
             <div id="material-detail-refs" class="material-detail-refs"></div>
-            <div class="material-detail-actions">
+            <!-- Version and export controls await their backend routes. -->
+            <div class="material-detail-actions hidden">
               <button id="material-dl-original" type="button" class="btn btn-ghost" data-i18n="materialDlOriginal">Download original</button>
               <button id="material-dl-text" type="button" class="btn btn-ghost" data-i18n="materialDlText">Download text</button>
             </div>
-            <details id="material-history" class="materials-list">
+            <details id="material-history" class="materials-list hidden">
               <summary data-i18n="materialHistoryLabel">Version history</summary>
               <div id="material-history-body" class="materials-list-body"></div>
             </details>
-            <div class="revision-card">
+            <div class="revision-card hidden">
               <h4 data-i18n="revisionTitle">Text revision</h4>
               <p class="reply-hint" data-i18n="revisionHint">Edit the text below and save — a new immutable text version is created and the original is never overwritten. This saves edited text only, not a file replacement.</p>
               <label for="revision-text" data-i18n="revisionText">Edited text</label>
@@ -198,7 +199,7 @@
             <div class="form-actions">
               <button id="digest-generate-btn" class="btn btn-primary" data-i18n="digestGenerate">Generate</button>
               <button id="digest-open-btn" class="btn btn-ghost" data-i18n="digestOpen" disabled>Open latest</button>
-              <button id="digest-export-btn" class="btn btn-ghost" data-i18n="digestExport" disabled>Export</button>
+              <button id="digest-export-btn" class="btn btn-ghost hidden" data-i18n="digestExport" disabled>Export</button>
             </div>
             <div id="digest-status" class="material-status"></div>
             <div id="digest-result" class="digest-result hidden">
