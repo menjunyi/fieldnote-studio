@@ -29,6 +29,12 @@ DOMAIN="fieldnote.proairesis.digital"
 mkdir -p "$RELEASES" "$DATA_DIR" "$LOG_DIR" "$HOME/Library/LaunchAgents"
 chmod 700 "$INSTALL_ROOT" "$DATA_DIR" "$LOG_DIR"
 
+PARSER_PYTHON="$INSTALL_ROOT/python/bin/python"
+if [[ ! -x "$PARSER_PYTHON" ]]; then
+  /usr/bin/python3 -m venv "$INSTALL_ROOT/python"
+fi
+"$PARSER_PYTHON" -m pip install --disable-pip-version-check --quiet -r "$REPOSITORY_ROOT/requirements-parser.txt"
+
 if [[ ! -d "$RELEASE" ]]; then
   STAGING="$RELEASES/.staging-$GITHUB_SHA-$$"
   trap 'rm -rf "${STAGING:-}"' EXIT
@@ -37,6 +43,7 @@ if [[ ! -d "$RELEASE" ]]; then
     cp -R "$REPOSITORY_ROOT/$directory" "$STAGING/$directory"
   done
   cp "$REPOSITORY_ROOT/package.json" "$STAGING/package.json"
+  cp "$REPOSITORY_ROOT/requirements-parser.txt" "$STAGING/requirements-parser.txt"
   mv "$STAGING" "$RELEASE"
   STAGING=""
   trap - EXIT
@@ -55,7 +62,7 @@ import sys
 plist_path, node, current, data_dir, log_dir, port, domain = sys.argv[1:]
 service = {
     "Label": "com.junyi.fieldnote-studio",
-    "ProgramArguments": [node, os.path.join(current, "app", "server.js")],
+    "ProgramArguments": [node, os.path.join(current, "scripts", "production-start.mjs")],
     "WorkingDirectory": current,
     "RunAtLoad": True,
     "KeepAlive": True,
@@ -67,6 +74,10 @@ service = {
         "FIELDNOTE_ALLOWED_HOSTS": f"{domain},127.0.0.1:{port},localhost:{port}",
         "FIELDNOTE_ALLOWED_ORIGINS": f"https://{domain},http://127.0.0.1:{port},http://localhost:{port}",
         "FIELDNOTE_SECURE_COOKIES": "1",
+        "FIELDNOTE_PYTHON_BIN": os.path.expanduser("~/.local/share/fieldnote-studio/python/bin/python"),
+        "FIELDNOTE_GATEWAY_TOKEN_FILE": os.path.expanduser("~/Documents/GitHub/agentau-harness/harness/.runtime/gateway-token"),
+        "AGENTAUS_BASE_URL": "http://127.0.0.1:8821/api/gateway",
+        "AGENTAUS_MODEL": "agentaus.v1",
     },
     "StandardOutPath": os.path.join(log_dir, "stdout.log"),
     "StandardErrorPath": os.path.join(log_dir, "stderr.log"),
@@ -86,7 +97,11 @@ switch_to() {
   local next="$CURRENT.next"
   rm -f "$next"
   ln -s "$target" "$next"
-  mv -f "$next" "$CURRENT"
+  /usr/bin/python3 - "$next" "$CURRENT" <<'PY'
+import os
+import sys
+os.replace(sys.argv[1], sys.argv[2])
+PY
 }
 restart_service() {
   launchctl bootout "$RUNNER_LABEL" "$PLIST" >/dev/null 2>&1 || true

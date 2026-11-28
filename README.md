@@ -34,7 +34,7 @@ The CI workflow runs checks and builds the demo on GitHub-hosted runners. Pushes
 
 ## Deployment
 
-The application is intended to run on a Mac mini behind the existing Sydney HTTPS relay. Its Node server handles accounts, data, and API requests; it stores production data in a separate private directory outside this repository. GitHub Pages remains the static fictional walkthrough. The deployment pipeline does not publish production data or AI credentials. AI generation stays unavailable until a server-side gateway is explicitly configured. See [production deployment](docs/deployment.md) for setup and current readiness.
+The application runs at [fieldnote.proairesis.digital](https://fieldnote.proairesis.digital/) on a Mac mini behind the Sydney HTTPS relay. Its Node server handles accounts, data, file parsing and generation through the original app's private Agentaus gateway. Production data and credentials stay outside this repository. GitHub Pages hosts the static fictional walkthrough. See [production deployment](docs/deployment.md) for setup and availability requirements.
 
 All sample businesses and customer messages in `site/` are fictional. Runtime data, local harness files, uploaded material, secrets, and internal acceptance notes are excluded from the public repository.
 

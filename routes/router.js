@@ -317,6 +317,34 @@ function createRouter({ store, hashPassword, verifyPassword, emailProvider, agen
       return sendJson(res, 200, { material: rec });
     }
 
+    if (method === 'POST' && pathname === '/api/materials/paste') {
+      const s = requireAuth(req, res);
+      if (!s) return true;
+      const b = readBody(req);
+      if (typeof b.brandId !== 'string' || typeof b.name !== 'string' || typeof b.text !== 'string') {
+        return sendJson(res, 400, { error: 'invalid_body', message: 'brandId, name and text must be strings.' });
+      }
+      const biz = replyTarget(res, s, b.brandId);
+      if (!biz) return true;
+      const filename = materials.safeOriginalName(b.name.trim());
+      if (!filename || filename.length > 200) {
+        return sendJson(res, 400, { error: 'invalid_name', message: 'Source name must be 1-200 characters.' });
+      }
+      const parsed = materials.processPastText({ name: filename, text: b.text });
+      if (!parsed.ok) {
+        return sendJson(res, parsed.status === 'too_large' ? 413 : 400, {
+          error: parsed.status === 'too_large' ? 'too_large' : 'empty_text', message: parsed.error,
+        });
+      }
+      const saved = await materialsStore.saveMaterial({
+        dataDir, ownerId: s.user.id, businessId: biz.id, filename,
+        bytes: Buffer.from(parsed.text, 'utf8'), status: parsed.status,
+        kind: parsed.kind, label: parsed.label, text: parsed.text, refs: parsed.refs,
+        sha256: parsed.sha256, size: parsed.size,
+      });
+      return sendJson(res, 201, { material: saved });
+    }
+
     if (method === 'POST' && pathname === '/api/materials/upload') {
       const s = requireAuth(req, res);
       if (!s) return true;

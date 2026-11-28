@@ -881,7 +881,6 @@
         el.materialDlText.disabled = !hasText;
       }
       el.materialDetail.classList.remove('hidden');
-      loadMaterialHistory(idAtCall);
       renderMaterialList(); // keep row statuses consistent with the opened record
     }).catch((e) => {
       if (gen !== viewGen || current !== brandAtCall || mtok !== materialTok) return; // stale
@@ -2114,6 +2113,7 @@
   el.replyCopyBtn.addEventListener('click', copyReply);
 
   el.materialUploadBtn.addEventListener('click', uploadMaterial);
+  if (el.pasteSaveBtn) el.pasteSaveBtn.addEventListener('click', pasteMaterial);
   el.materialFile.addEventListener('change', () => {
     el.materialUploadStatus.textContent = '';
   });
