@@ -34,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -52,6 +53,30 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      - name: Wait for Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          const url = `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts`;
+          for (let attempt = 0; attempt < 12; attempt++) {
+            const response = await fetch(url, {
+              headers: {
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                Accept: 'application/vnd.github+json',
+                'X-GitHub-Api-Version': '2022-11-28',
+              },
+            });
+            if (!response.ok) throw new Error(`Artifact metadata request failed: HTTP ${response.status}`);
+            const data = await response.json();
+            if (data.artifacts?.some(item => item.name === 'github-pages' && !item.expired)) {
+              console.log('Pages artifact is available for deployment.');
+              process.exit(0);
+            }
+            await new Promise(resolve => setTimeout(resolve, 5000));
+          }
+          throw new Error('Pages artifact metadata did not become available within one minute.');
+          NODE
       - name: Publish static demo
         id: deployment
         uses: actions/deploy-pages@v5
