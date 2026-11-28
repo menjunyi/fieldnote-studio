@@ -1,0 +1,14 @@
+{
+  "name": "fieldnote-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Source-grounded workspace demo and local-first Node application.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/m03-citation-pairing.test.js tests/m03-modes.test.js tests/m03-retention.test.js tests/m03-storage-fix.test.js tests/request-boundary.test.js",
+    "build:site": "node scripts/build-site.mjs"
+  }
+}

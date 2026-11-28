@@ -1,0 +1,49 @@
+# Fieldnote Studio — private/excluded files
+# Local harness notes and probes (never part of the public demo)
+.local/
+.agents/
+.envrc
+dist/
+# Runtime data (authoritative, never committed)
+data/
+NEXORA_DATA_DIR/
+
+# AgentAU harness metadata
+.agentau/
+.agentau-progress.md
+
+# Logs
+*.log
+logs/
+
+# Cookie jars / test artifacts
+.jars/
+tests/.jars/
+*.jar
+
+# Uploads
+uploads/
+*.tmp
+
+# Secrets / environment
+.env
+.env.*
+*.pem
+*.key
+
+# Run output
+*.out
+*.err
+run/
+tmp/
+
+# Private requirements / PRD (not for VCS)
+PRD.md
+*.prd.md
+docs/private/
+docs/implementation-plan.md
+docs/m03-acceptance.md
+docs/requirements-coverage.md
+docs/requirements-details/
+docs/round*-checklist.md
+docs/source-reading-ledger.md

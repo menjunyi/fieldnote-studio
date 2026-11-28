@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="description" content="A source-grounded workspace for turning business knowledge into useful customer conversations.">
+  <title>Fieldnote Studio — make every answer traceable</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Fieldnote Studio home"><span class="brand-mark">F</span><span>fieldnote<span class="brand-light"> studio</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="#how">How it works</a>
+      <a href="#stories">Use cases</a>
+    </nav>
+    <a class="header-cta" href="#stories">Explore the demo <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="hero section-wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR KNOWLEDGE, PUT TO WORK</p>
+        <h1>Good answers start<br>with <em>what you know.</em></h1>
+        <p class="hero-lede">Keep the facts close. Turn scattered notes into clear, useful customer conversations—without making things up.</p>
+        <a class="primary-link" href="#stories">See the work in action <span aria-hidden="true">↓</span></a>
+        <div class="hero-proof"><span class="proof-icon">✳</span><span>Source first. Human reviewed. Ready to use.</span></div>
+      </div>
+      <div class="hero-art" aria-label="Illustration of notes being organised into a customer response">
+        <div class="art-paper paper-back"><i></i><i></i><i></i></div>
+        <div class="art-paper paper-front"><span class="paper-label">FIELD NOTE · 014</span><strong>What we know<br>about our work</strong><div class="paper-rule"></div><span class="paper-quote">“Small batches, made<br>with care in Canberra.”</span><span class="paper-check">✓</span></div>
+        <div class="orbit orbit-one">01 <span>source</span></div><div class="orbit orbit-two">02 <span>answer</span></div>
+        <div class="art-spark spark-a">✳</div><div class="art-spark spark-b">✳</div>
+      </div>
+      <div class="hero-bottom"><span>BUILT FOR PEOPLE WHO KNOW THEIR BUSINESS</span><span>01 — 03 <span class="scroll-line"></span> SCROLL TO EXPLORE</span></div>
+    </section>
+
+    <section id="how" class="how-section">
+      <div class="section-wrap how-inner">
+        <div><p class="eyebrow">A CALMER WAY TO ANSWER</p><h2>From scattered knowledge<br>to a considered reply.</h2></div>
+        <div class="steps-row">
+          <article class="step"><span class="step-number">01</span><h3>Gather the source</h3><p>Bring in notes, policies, product details or the words your team already uses.</p></article>
+          <article class="step"><span class="step-number">02</span><h3>Confirm what’s true</h3><p>Review candidate facts with their source beside them. Nothing becomes truth by accident.</p></article>
+          <article class="step"><span class="step-number">03</span><h3>Write with care</h3><p>Shape a clear response from confirmed details, then adjust it for the person asking.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="stories" class="stories-section section-wrap">
+      <div class="stories-heading"><div><p class="eyebrow">THREE REALISTIC WORKFLOWS</p><h2>Try it with a business<br>like yours.</h2></div><p class="stories-intro">Each story follows a complete loop: source material → reviewed facts → customer response → human edit.</p></div>
+      <div class="demo-shell">
+        <div class="case-list" role="tablist" aria-label="Choose a use case">
+          <button class="case-tab active" role="tab" aria-selected="true" data-case="maker"><span class="case-index">01</span><span><strong>Independent maker</strong><small>Product, materials &amp; delivery</small></span><span class="tab-arrow">↗</span></button>
+          <button class="case-tab" role="tab" aria-selected="false" data-case="studio"><span class="case-index">02</span><span><strong>Creative studio</strong><small>Scope, process &amp; boundaries</small></span><span class="tab-arrow">↗</span></button>
+          <button class="case-tab" role="tab" aria-selected="false" data-case="coach"><span class="case-index">03</span><span><strong>Local food business</strong><small>Menu, allergens &amp; booking</small></span><span class="tab-arrow">↗</span></button>
+          <div class="demo-disclaimer"><span>✳</span><p>Interactive demo uses fictional businesses and sample content. No account, AI call or data submission.</p></div>
+        </div>
+        <div class="case-stage" role="tabpanel" aria-live="polite">
+          <div class="case-topline"><div><span class="live-dot"></span><span id="case-category">PRODUCT NOTES · SAMPLE</span></div><span id="case-brand" class="case-brand">Little Fern Workshop</span></div>
+          <div class="journey">
+            <div class="journey-rail" aria-label="Use case steps">
+              <button class="journey-step current" data-step="0"><span>1</span><small>Source</small></button><span></span>
+              <button class="journey-step" data-step="1"><span>2</span><small>Review</small></button><span></span>
+              <button class="journey-step" data-step="2"><span>3</span><small>Reply</small></button><span></span>
+              <button class="journey-step" data-step="3"><span>4</span><small>Refine</small></button>
+            </div>
+            <div class="journey-content">
+              <p id="step-kicker" class="step-kicker">01 / SOURCE MATERIAL</p>
+              <h3 id="step-title">Start with the original note.</h3>
+              <p id="step-description" class="step-description"></p>
+              <div id="step-card" class="content-card"></div>
+              <div class="journey-actions"><button id="prev-step" class="text-button" disabled>← Back</button><button id="next-step" class="next-button">Review the facts <span>→</span></button></div>
+            </div>
+          </div>
+          <div class="case-footer"><span>FICTIONAL SAMPLE CONTENT</span><span>DEMO MODE <span class="footer-dot"></span></span></div>
+        </div>
+      </div>
+      <p class="demo-note">This public preview is a static, scripted walkthrough. It does not call a model or connect to the local application backend.</p>
+    </section>
+
+    <section class="closing-section"><div class="section-wrap closing-inner"><p class="eyebrow">MAKE YOUR KNOWLEDGE USEFUL</p><h2>Keep the source.<br><em>Find the right words.</em></h2><a class="primary-link light-link" href="#stories">Explore the use cases <span>↑</span></a><div class="closing-stamp">F<span>·</span>S</div></div></section>
+  </main>
+  <footer class="site-footer section-wrap"><a class="brand footer-brand" href="#top"><span class="brand-mark">F</span><span>fieldnote<span class="brand-light"> studio</span></span></a><span>© 2026 Fieldnote Studio · A product concept</span><a href="https://github.com/menjunyi/fieldnote-studio">View project <span>↗</span></a></footer>
+</body>
+</html>

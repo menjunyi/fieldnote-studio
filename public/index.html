@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote Studio</title>
+<link rel="icon" type="image/svg+xml" href="/public/favicon.svg">
+<link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+<div id="app" class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">F</span>
+      <div class="brand-text">
+        <div class="brand-name">Fieldnote Studio</div>
+        <div class="brand-sub">Your source-grounded workspace</div>
+      </div>
+    </div>
+    <div id="account-menu" class="account-menu hidden">
+      <div id="account-row" class="account-row">
+        <button id="lang-toggle" class="btn btn-ghost lang-toggle" title="Switch language">EN</button>
+        <span id="actor-email" class="actor-email"></span>
+        <span id="actor-role" class="actor-role"></span>
+        <button id="logout-btn" class="btn btn-ghost" data-i18n="logout">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="main" class="main">
+
+    <!-- Auth view (login/register) -->
+    <section id="auth-view" class="view hidden">
+      <h1 data-i18n="loginHeading">Log in / Register</h1>
+      <div id="auth-tabs" class="tabs">
+        <button id="tab-login" class="tab active" data-form="login-form" data-i18n="tabLogin">Log In</button>
+        <button id="tab-register" class="tab" data-form="register-form" data-i18n="tabRegister">Register</button>
+      </div>
+
+      <form id="login-form" class="form-card" data-visible="1">
+        <label for="login-email" data-i18n="email">Email</label>
+        <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="login-password" data-i18n="password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" data-i18n="login">Log In</button>
+        </div>
+        <div class="form-links">
+          <button type="button" id="forgot-link" class="link" data-i18n="forgot">Forgot password</button>
+          <button type="button" id="resend-link" class="link" data-i18n="resend">Resend verification</button>
+        </div>
+      </form>
+
+      <form id="register-form" class="form-card hidden" data-visible="0">
+        <label for="reg-name" data-i18n="regName">Display name (optional)</label>
+        <input id="reg-name" type="text" placeholder="Your name">
+        <label for="reg-email" data-i18n="regEmail">Email</label>
+        <input id="reg-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="reg-password" data-i18n="regPassword">Password (8–128 characters)</label>
+        <input id="reg-password" type="password" autocomplete="new-password" placeholder="••••••••" required>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" data-i18n="register">Register</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Workspace view (authenticated) -->
+    <section id="workspace-view" class="view hidden">
+      <h1 data-i18n="myBrands">My brands</h1>
+
+      <div id="brand-list" class="brand-list">
+        <!-- brand cards rendered here -->
+      </div>
+
+      <div id="create-brand-form" class="form-card">
+        <h2 data-i18n="createBrand">Create a new brand</h2>
+        <label for="new-brand-name" data-i18n="brandName">Brand name</label>
+        <input id="new-brand-name" type="text" maxlength="60" placeholder="e.g. Alice Corp" required>
+        <button id="create-brand-btn" class="btn btn-primary" data-i18n="create">Create brand</button>
+      </div>
+
+      <div id="brand-detail" class="brand-detail hidden">
+        <h2 id="detail-title" data-i18n="detail">Brand</h2>
+
+        <div class="fact-list" id="fact-list">
+          <!-- facts rendered here -->
+        </div>
+
+        <div class="form-card">
+          <h3 data-i18n="addFact">Add / edit a business fact</h3>
+          <label for="fact-key" data-i18n="factKey">Fact name (e.g. mission, products)</label>
+          <input id="fact-key" type="text" maxlength="40" placeholder="mission">
+          <label for="fact-value" data-i18n="factValue">Fact value</label>
+          <textarea id="fact-value" rows="3" placeholder="Describe the fact..."></textarea>
+          <label class="check"><input type="checkbox" id="fact-confirmed" data-i18n="confirmed"> Confirmed</label>
+          <label for="fact-note" data-i18n="note">Note (optional)</label>
+          <input id="fact-note" type="text" placeholder="e.g. founder statement">
+          <button id="save-fact-btn" class="btn btn-primary" data-i18n="saveFact">Save fact</button>
+        </div>
+
+        <div class="form-card reply-card">
+          <h3 data-i18n="replyTitle">Reply to a customer</h3>
+          <p class="reply-hint" data-i18n="replyHint">Based only on confirmed facts. If a fact is missing, please add and confirm it first.</p>
+          <label for="reply-question" data-i18n="customerQuestion">Customer question</label>
+          <textarea id="reply-question" rows="3" placeholder="e.g. Do you offer local delivery?"></textarea>
+          <div class="form-actions">
+            <button id="reply-generate-btn" class="btn btn-primary" data-i18n="generate">Generate reply</button>
+          </div>
+          <div id="reply-result" class="reply-result hidden">
+            <label data-i18n="generatedReply">Generated reply</label>
+            <div id="reply-text" class="reply-text"></div>
+            <label for="reply-guidance" data-i18n="modifyHint">Natural-language change (e.g. make it two sentences, Chinese, product first)</label>
+            <textarea id="reply-guidance" rows="2" placeholder="Optional: describe what to change..."></textarea>
+            <div class="form-actions reply-actions">
+              <button id="reply-revise-btn" class="btn btn-ghost" data-i18n="revise">Revise</button>
+              <button id="reply-copy-btn" class="btn btn-ghost" data-i18n="copy">Copy</button>
+            </div>
+          </div>
+          <details class="reply-history" id="reply-history">
+            <summary data-i18n="history">History & versions</summary>
+            <div id="reply-history-list" class="reply-history-list"></div>
+          </details>
+        </div>
+
+        <div class="form-card materials-card">
+          <h3 data-i18n="materialsTitle">Materials</h3>
+          <p class="reply-hint" data-i18n="materialsHint">Upload source text files (TXT/MD/PDF/DOCX). Parsed text is a material for reference — it is not automatically a confirmed business fact.</p>
+          <input type="file" id="material-file" accept=".txt,.md,.pdf,.docx">
+          <button id="material-upload-btn" class="btn btn-primary" data-i18n="uploadMaterial">Upload material</button>
+          <div id="material-upload-status" class="material-status"></div>
+          <details id="material-list" class="materials-list">
+            <summary data-i18n="materialsList">Uploaded materials</summary>
+            <div id="material-list-body" class="materials-list-body"></div>
+          </details>
+          <div class="paste-card">
+            <h4 data-i18n="pasteTitle">Paste source text</h4>
+            <p class="reply-hint" data-i18n="pasteHint">Name the source and paste its text below. Saving stores it as an immutable material — it is not automatically a confirmed business fact.</p>
+            <label for="paste-name" data-i18n="pasteName">Source name</label>
+            <input id="paste-name" type="text" maxlength="200" placeholder="e.g. Supplier contract notes">
+            <label for="paste-text" data-i18n="pasteText">Source text</label>
+            <textarea id="paste-text" rows="5" placeholder="Paste or type the full source text here..."></textarea>
+            <div class="form-actions">
+              <button id="paste-save-btn" class="btn btn-primary" data-i18n="pasteSave">Save material</button>
+            </div>
+            <div id="paste-status" class="material-status"></div>
+          </div>
+          <div id="material-detail" class="material-detail hidden">
+            <h4 id="material-detail-title">Material</h4>
+            <div id="material-detail-meta" class="m-meta"></div>
+            <div id="material-detail-version" class="m-meta"></div>
+            <div id="material-detail-hash" class="m-meta"></div>
+            <pre id="material-detail-text" class="material-detail-text"></pre>
+            <div id="material-detail-refs" class="material-detail-refs"></div>
+            <div class="material-detail-actions">
+              <button id="material-dl-original" type="button" class="btn btn-ghost" data-i18n="materialDlOriginal">Download original</button>
+              <button id="material-dl-text" type="button" class="btn btn-ghost" data-i18n="materialDlText">Download text</button>
+            </div>
+            <details id="material-history" class="materials-list">
+              <summary data-i18n="materialHistoryLabel">Version history</summary>
+              <div id="material-history-body" class="materials-list-body"></div>
+            </details>
+            <div class="revision-card">
+              <h4 data-i18n="revisionTitle">Text revision</h4>
+              <p class="reply-hint" data-i18n="revisionHint">Edit the text below and save — a new immutable text version is created and the original is never overwritten. This saves edited text only, not a file replacement.</p>
+              <label for="revision-text" data-i18n="revisionText">Edited text</label>
+              <textarea id="revision-text" rows="5" placeholder="Edit the selected material's text here..."></textarea>
+              <div class="form-actions">
+                <button id="revision-save-btn" class="btn btn-primary" data-i18n="revisionSave">Save as new revision</button>
+              </div>
+              <div id="revision-status" class="material-status"></div>
+            </div>
+          </div>
+
+          <div class="digest-card">
+            <h3 data-i18n="digestTitle">Organise materials</h3>
+            <p class="reply-hint" data-i18n="digestHint">Tick parsed materials, choose a mode, then generate. Summary produces a prose overview with candidate facts to review. Actions lists specific action items with owners and due dates. Questions lists unresolved points with their source context.</p>
+            <fieldset id="digest-mode" class="digest-mode">
+              <legend data-i18n="digestModeLegend">Mode</legend>
+              <label class="digest-mode-opt">
+                <input type="radio" name="digest-mode" value="summary" checked>
+                <span data-i18n="modeSummary">Summary</span>
+              </label>
+              <label class="digest-mode-opt">
+                <input type="radio" name="digest-mode" value="actions">
+                <span data-i18n="modeActions">Action items</span>
+              </label>
+              <label class="digest-mode-opt">
+                <input type="radio" name="digest-mode" value="questions">
+                <span data-i18n="modeQuestions">Questions</span>
+              </label>
+            </fieldset>
+            <div id="digest-select" class="digest-select">
+              <!-- material selection checkboxes rendered here -->
+            </div>
+            <div class="form-actions">
+              <button id="digest-generate-btn" class="btn btn-primary" data-i18n="digestGenerate">Generate</button>
+              <button id="digest-open-btn" class="btn btn-ghost" data-i18n="digestOpen" disabled>Open latest</button>
+              <button id="digest-export-btn" class="btn btn-ghost" data-i18n="digestExport" disabled>Export</button>
+            </div>
+            <div id="digest-status" class="material-status"></div>
+            <div id="digest-result" class="digest-result hidden">
+              <div id="digest-summary-view">
+                <label data-i18n="digestSummaryLabel">Prose summary</label>
+                <div id="digest-summary" class="digest-summary-text"></div>
+                <details id="digest-candidates" class="digest-candidates">
+                  <summary data-i18n="digestCandidatesLabel">Pending candidate facts (for review)</summary>
+                  <div id="digest-candidates-body" class="digest-candidates-body"></div>
+                </details>
+              </div>
+              <div class="digest-mode-view hidden" id="digest-actions-view">
+                <label data-i18n="digestActionsLabel">Action items</label>
+                <div id="digest-actions-body" class="digest-items-body"></div>
+              </div>
+              <div class="digest-mode-view hidden" id="digest-questions-view">
+                <label data-i18n="digestQuestionsLabel">Open questions</label>
+                <div id="digest-questions-body" class="digest-items-body"></div>
+              </div>
+              <div class="form-actions digest-confirm-actions">
+                <button id="digest-confirm-btn" class="btn btn-primary" data-i18n="digestConfirm">Confirm selected facts</button>
+                <button id="digest-confirm-all-btn" class="btn btn-ghost" data-i18n="digestConfirmAll" disabled>Confirm all facts</button>
+              </div>
+            </div>
+            <details id="digest-history" class="materials-list">
+              <summary data-i18n="digestHistoryLabel">Generated digests &amp; review state</summary>
+              <div id="digest-history-body" class="digest-history-body"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast / status -->
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="/public/app.js"></script>
+</body>
+</html>
