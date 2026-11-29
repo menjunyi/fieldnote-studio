@@ -248,7 +248,7 @@ function serveStatic(res, pathname, rootDir = PUBLIC_DIR, prefix = '/public/') {
   fs.readFile(file, (err, data) => {
     if (err) { sendJson(res, 404, { error: 'not_found' }); return; }
     const ext = path.extname(file).toLowerCase();
-    const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+    const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
     // Round 10: no-store so normal and hard refreshes load the SAME current
     // build (prevents stale HTML/JS/CSS from masking a fix during acceptance).
     res.writeHead(200, {
