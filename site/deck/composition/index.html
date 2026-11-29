@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>AgentAU × Fieldnote · composition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;700&family=Noto+Sans+SC:wght@400;700;900&display=swap"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #030b14; }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        color: #e8f2fc;
+        font-family: "Inter", "Noto Sans SC", sans-serif;
+        background:
+          radial-gradient(900px 640px at 88% 8%, #0a4f8f55, transparent 70%),
+          radial-gradient(760px 760px at 104% 60%, #0b5fbf33, transparent 70%),
+          radial-gradient(680px 520px at 0% 92%, #0a3c6e44, transparent 70%),
+          #030b14;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        padding: 104px 150px 120px;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .center { justify-content: center; }
+      .eyebrow {
+        font: 700 30px "Oswald", "Noto Sans SC", sans-serif;
+        letter-spacing: 0.12em;
+        color: #5cc4ff;
+        text-transform: uppercase;
+      }
+      h1, h2 { font-family: "Noto Sans SC", "Oswald", sans-serif; font-weight: 900; line-height: 1.16; }
+      h1 { font-size: 112px; }
+      h2 { font-size: 74px; }
+      .hl { color: #1aa3ff; text-shadow: 0 0 36px #1aa3ff77; }
+      .warm { color: #ffb36b; text-shadow: 0 0 36px #ff8a3d55; }
+      .lede { font-size: 44px; line-height: 1.5; color: #b8c8d8; max-width: 1560px; }
+      .row { display: flex; gap: 36px; align-items: stretch; }
+      .card {
+        flex: 1 1 0;
+        min-width: 0;
+        background: linear-gradient(180deg, #0d2138cc, #0a1a2dcc);
+        border: 2px solid #143252;
+        border-radius: 28px;
+        padding: 40px 44px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        box-shadow: 0 0 0 1px #1aa3ff14, 0 18px 60px #00000055;
+      }
+      .card h3 { font: 700 46px "Noto Sans SC", "Inter", sans-serif; color: #e8f2fc; }
+      .card p, .card li { font-size: 40px; line-height: 1.42; color: #b8c8d8; }
+      .card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+      .pain { border-color: #5a2a1a; background: linear-gradient(180deg, #2a140ccc, #1a0e0acc); }
+      .pain h3 { color: #ffb36b; }
+      .bubble {
+        font-size: 42px;
+        line-height: 1.4;
+        padding: 26px 36px;
+        border-radius: 30px 30px 30px 8px;
+        background: #0d2138;
+        border: 2px solid #1d4470;
+        align-self: flex-start;
+        max-width: 1300px;
+      }
+      .bubble.me { align-self: flex-end; border-radius: 30px 30px 8px 30px; background: #0b3a66; border-color: #1aa3ff; }
+      .bubble.tired { background: #2a140c; border-color: #8a3d1d; color: #ffd9bf; }
+      .who { font: 700 30px "Noto Sans SC", sans-serif; color: #8ea4bb; margin-bottom: 6px; display: block; }
+      .num {
+        font: 700 40px "Oswald", sans-serif;
+        color: #030b14;
+        background: linear-gradient(180deg, #1fb0ff, #0b78e0);
+        width: 64px; height: 64px; border-radius: 99px;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 24px #1aa3ff88;
+      }
+      .flow { display: flex; align-items: center; gap: 22px; }
+      .step {
+        background: #0a1a2d;
+        border: 2px solid #1aa3ff88;
+        border-radius: 22px;
+        padding: 24px 16px;
+        font-size: 40px;
+        line-height: 1.3;
+        text-align: center;
+        flex: 1 1 0;
+        min-width: 0;
+        box-shadow: 0 0 28px #1aa3ff22;
+      }
+      .arrow { font: 700 52px "Inter", sans-serif; color: #1aa3ff; }
+      code { font: 700 36px "JetBrains Mono", "Menlo", monospace; color: #5cc4ff; }
+      .tag {
+        display: inline-block;
+        font: 700 32px "Noto Sans SC", sans-serif;
+        padding: 6px 22px;
+        border-radius: 99px;
+        align-self: flex-start;
+      }
+      .ok { background: #0f3d2a; color: #6fe3a5; border: 2px solid #2f9e6a; }
+      .wip { background: #3a2a08; color: #ffd27a; border: 2px solid #b8862b; }
+      .plan { background: #10233b; color: #8ec9ff; border: 2px solid #2c6fb0; }
+      .chapter { font: 700 40px "Noto Sans SC", sans-serif; color: #5cc4ff; letter-spacing: 0.06em; }
+      .big { font: 700 150px "Oswald", sans-serif; line-height: 1; }
+      .shot { height: 620px; width: auto; border-radius: 24px; border: 2px solid #1aa3ff66; object-fit: contain; background: #061423; box-shadow: 0 0 60px #1aa3ff33; }
+      .foot { font-size: 40px; color: #8ea4bb; }
+      .brandmark { display: flex; align-items: center; gap: 28px; }
+      .brandmark svg { width: 120px; height: 120px; }
+      .glowline { height: 4px; width: 360px; background: linear-gradient(90deg, #1aa3ff, transparent); box-shadow: 0 0 20px #1aa3ff; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="root" data-start="0" data-duration="84" data-width="1920" data-height="1080">
+      <script type="application/hyperframes-slideshow+json">
+        {
+          "slides": [
+            { "sceneId": "cover", "notes": "开场只讲一句愿景：交付不是终点。停顿。" },
+            { "sceneId": "pain-owner", "notes": "第一个痛点：同一个问题每天被问很多遍，答案散落在文件和聊天记录里，问错还会出事。" },
+            { "sceneId": "pain-change", "notes": "第二个痛点：网站上线之后，客户想改一点东西都要排队等开发者，沟通来回好几轮。" },
+            { "sceneId": "vision", "notes": "愿景：每个小团队都有一个懂业务、守规矩、能自己改进的数字同事。" },
+            { "sceneId": "story-day1", "notes": "产品故事（虚构人物小林）。第一天：开发者用 Harness 把需求做成网站，每一步都有写入回执和检查结果。" },
+            { "sceneId": "story-week2", "notes": "第二周：员工在群里问预订规则，Bot 用小林确认过的两条事实回答。截图来自 WSL2 实测。" },
+            { "sceneId": "story-month1", "notes": "第一个月：小林想改功能，直接告诉 Bot，远程 Harness 在测试环境修改并检查，给她测试链接。这是目标体验，还没有端到端验收，要说清楚。" },
+            { "sceneId": "tech-loop", "notes": "进入技术实现。Harness 工作循环：模型选下一步，Harness 校验并执行，留下执行依据。" },
+            { "sceneId": "tech-facts", "notes": "资料怎样变成回答依据。上传内容不会自动成为已确认事实。" },
+            { "sceneId": "tech-bot", "notes": "两条 Telegram 链路。群聊链路已在 WSL2 实测；私聊 worker 还要对齐接口字段。" },
+            { "sceneId": "tech-hallucination", "notes": "如实说：首轮实测没有减少幻觉。这正是我们坚持事实确认和执行证据的原因。" },
+            { "sceneId": "tech-status", "notes": "现状与下一步。" },
+            { "sceneId": "team", "notes": "成员与主要贡献按 GitHub 提交记录整理。" },
+            { "sceneId": "closing", "notes": "回到愿景，邀请提问。" }
+          ]
+        }
+      </script>
+
+      <section id="cover" class="scene clip center" data-composition-id="cover" data-start="0" data-duration="6" data-label="封面">
+        <div class="brandmark" data-anim>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#061423"/><rect x="1" y="1" width="46" height="46" rx="12" fill="none" stroke="#1aa3ff" stroke-width="2"/><path d="M15 34V14h17v4.5H19.8v4.2h10.6v4.4H19.8V34z" fill="#e8f2fc"/><circle cx="36" cy="34" r="3" fill="#1aa3ff"/></svg>
+          <span class="eyebrow">AgentAU × Fieldnote</span>
+        </div>
+        <h1 data-anim>网站上线那天，<br /><span class="hl">才是故事的开始</span></h1>
+        <div class="glowline" data-anim></div>
+        <p class="lede" data-anim>一个通用 Harness：帮开发者交付网站，也让客户在聊天里得到回答、提出修改、看到下一版。</p>
+      </section>
+
+      <section id="pain-owner" class="scene clip" data-composition-id="pain-owner" data-start="6" data-duration="6" data-label="痛点 重复问答">
+        <span class="eyebrow" data-anim>客户痛点 · 1</span>
+        <h2 data-anim>同一个问题，<span class="warm">每天回答一遍又一遍</span></h2>
+        <div class="bubble tired" data-anim><span class="who">店员 · 上午 10:12</span>团体预订最多几个人来着？要提前多久？</div>
+        <div class="bubble tired" data-anim><span class="who">店员 · 下午 3:40</span>有客人问能不能今天订 10 个人的位……</div>
+        <div class="row" data-anim>
+          <div class="card pain"><h3>答案散落各处</h3><p>规则藏在文件、截图和聊天记录里</p></div>
+          <div class="card pain"><h3>答错代价很高</h3><p>人数、时间、过敏信息，说错就是投诉</p></div>
+          <div class="card pain"><h3>通用 AI 会编</h3><p>流畅但没有依据的回答更危险</p></div>
+        </div>
+      </section>
+
+      <section id="pain-change" class="scene clip" data-composition-id="pain-change" data-start="12" data-duration="6" data-label="痛点 改动要排队">
+        <span class="eyebrow" data-anim>客户痛点 · 2</span>
+        <h2 data-anim>网站上线后，改一个按钮<span class="warm">也要排队</span></h2>
+        <div class="row" style="align-items:center" data-anim>
+          <div class="card pain" style="flex:1.2">
+            <ul>
+              <li>“这里能不能加个筛选？”</li>
+              <li>写需求 → 等排期 → 来回确认</li>
+              <li>一周后看到结果，发现不是想要的</li>
+            </ul>
+          </div>
+          <span class="arrow" style="color:#ffb36b">→</span>
+          <div class="card" style="flex:1">
+            <h3>客户真正想要的</h3>
+            <p>说出想法，很快看到一个能点的测试版，不满意再改</p>
+          </div>
+        </div>
+        <p class="lede" data-anim>开发者也累：项目交付之后，大量时间花在答疑和小改动上。</p>
+      </section>
+
+      <section id="vision" class="scene clip center" data-composition-id="vision" data-start="18" data-duration="6" data-label="愿景">
+        <span class="eyebrow" data-anim>我们的愿景</span>
+        <h1 data-anim>每个小团队，都有一个<br /><span class="hl">懂业务、守规矩、会成长</span><br />的数字同事</h1>
+        <div class="row" data-anim>
+          <div class="card"><h3>懂业务</h3><p>只用团队确认过的事实回答</p></div>
+          <div class="card"><h3>守规矩</h3><p>在授权范围内行动，每一步留证据</p></div>
+          <div class="card"><h3>会成长</h3><p>客户一句话，产品就进入下一版</p></div>
+        </div>
+      </section>
+
+      <section id="story-day1" class="scene clip" data-composition-id="story-day1" data-start="24" data-duration="6" data-label="故事 第一天">
+        <span class="chapter" data-anim>产品故事 · 第一天</span>
+        <h2 data-anim>咖啡馆老板小林，需要一个<span class="hl">能回答规则</span>的网站</h2>
+        <div class="flow" data-anim>
+          <div class="step">写下需求<br />与验收条件</div><span class="arrow">→</span>
+          <div class="step">Harness 读项目<br />改文件</div><span class="arrow">→</span>
+          <div class="step">运行检查<br />留下写入回执</div><span class="arrow">→</span>
+          <div class="step">Fieldnote<br />网站交付</div>
+        </div>
+        <p class="lede" data-anim>小林上传菜单和预订规则，逐条确认：<span class="hl">团体最多 8 人，至少提前两天。</span></p>
+        <p class="foot" data-anim>小林是虚构人物；流程与截图来自真实测试。</p>
+      </section>
+
+      <section id="story-week2" class="scene clip" data-composition-id="story-week2" data-start="30" data-duration="6" data-label="故事 第二周">
+        <span class="chapter" data-anim>产品故事 · 第二周</span>
+        <div class="row" style="align-items:center" data-anim>
+          <div style="flex:1.3;display:flex;flex-direction:column;gap:34px">
+            <h2>店员在群里问，<br /><span class="hl">Bot 马上答对</span></h2>
+            <p class="lede">Bot 直接回复原消息，只用小林确认过的两条事实。没有确认过的信息，它会说“这个还没有确认”，请同事跟进。</p>
+          </div>
+          <img class="shot" src="assets/telegram-booking-reply.png" alt="Telegram 测试群中 Bot 回复团体预订最多 8 人、需提前两天" />
+        </div>
+      </section>
+
+      <section id="story-month1" class="scene clip" data-composition-id="story-month1" data-start="36" data-duration="6" data-label="故事 第一个月">
+        <span class="chapter" data-anim>产品故事 · 第一个月</span>
+        <h2 data-anim>小林想改功能，<span class="hl">直接跟 Bot 说</span></h2>
+        <div class="bubble me" data-anim><span class="who">小林</span>预订页加一个“是否有过敏”的选项吧</div>
+        <div class="bubble" data-anim><span class="who">Bot</span>收到。正在测试环境修改并运行检查，完成后发你测试链接。</div>
+        <div class="bubble" data-anim><span class="who">Bot</span>检查通过 ✓ 测试版已就绪，请打开看看效果。</div>
+        <p class="foot" data-anim>满意后按发布流程上线。这是目标体验，正在实现与验收。</p>
+      </section>
+
+      <section id="tech-loop" class="scene clip" data-composition-id="tech-loop" data-start="42" data-duration="6" data-label="技术 Harness 循环">
+        <span class="eyebrow" data-anim>技术实现 · Harness</span>
+        <h2 data-anim>模型选下一步，Harness 负责<span class="hl">真实执行</span></h2>
+        <div class="flow" data-anim>
+          <div class="step">Workbench<br />提交任务</div><span class="arrow">→</span>
+          <div class="step">上下文与工具<br />交给模型</div><span class="arrow">→</span>
+          <div class="step">模型提出<br />工具调用</div><span class="arrow">→</span>
+          <div class="step">Harness 校验<br />并执行</div><span class="arrow">↺</span>
+        </div>
+        <div class="row" data-anim>
+          <div class="card"><h3>项目隔离</h3><p>每个项目绑定工作区、端口、状态目录和专用 Linux VM</p></div>
+          <div class="card"><h3>结束时交代</h3><p>完成范围、实际检查、剩余工作</p></div>
+        </div>
+      </section>
+
+      <section id="tech-facts" class="scene clip" data-composition-id="tech-facts" data-start="48" data-duration="6" data-label="技术 资料到事实">
+        <span class="eyebrow" data-anim>技术实现 · Fieldnote</span>
+        <h2 data-anim>资料先变成<span class="hl">已确认事实</span>，再用来回答</h2>
+        <div class="flow" data-anim>
+          <div class="step">上传或<br />粘贴资料</div><span class="arrow">→</span>
+          <div class="step">解析保存<br />提炼候选事实</div><span class="arrow">→</span>
+          <div class="step">每条事实<br />带真实出处</div><span class="arrow">→</span>
+          <div class="step">人工确认<br />后才可用</div><span class="arrow">→</span>
+          <div class="step">服务端<br />生成回复</div>
+        </div>
+        <p class="lede" data-anim>原始资料、已确认事实、个人偏好分开保存。引用对不上出处，整份摘要拒绝，不静默修补。</p>
+      </section>
+
+      <section id="tech-bot" class="scene clip" data-composition-id="tech-bot" data-start="54" data-duration="6" data-label="技术 Bot 链路">
+        <span class="eyebrow" data-anim>技术实现 · Bot</span>
+        <h2 data-anim>两条 Telegram 链路</h2>
+        <div class="row" data-anim>
+          <div class="card">
+            <span class="tag ok">WSL2 实测通过</span>
+            <h3>群聊业务问答</h3>
+            <p>Telegram → Fieldnote <code>/api/integrations/telegram/reply</code> → Workbench <code>/api/fieldnote/jobs</code></p>
+            <p>幂等任务键，先提交、再轮询，完成后回复原消息</p>
+          </div>
+          <div class="card">
+            <span class="tag wip">接口对齐中</span>
+            <h3>宿主机私聊 worker</h3>
+            <p>owner 身份检查 → 个人记忆 → <code>/api/session</code> · <code>/api/chat</code></p>
+            <p>待对齐：<code>sessionId</code>/<code>id</code>、<code>messages</code>/<code>events</code>；202 只表示已接收</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tech-hallucination" class="scene clip" data-composition-id="tech-hallucination" data-start="60" data-duration="6" data-label="技术 减少幻觉">
+        <span class="eyebrow" data-anim>技术实现 · 减少幻觉</span>
+        <h2 data-anim>回答要有依据，修改要有<span class="hl">执行证据</span></h2>
+        <div class="row" data-anim>
+          <div class="card" style="align-items:flex-start;flex:1.5 1 0">
+            <p>首轮实测 · 24 个虚构网站用例 · 同一 Agentaus 模型</p>
+            <div class="row" style="gap:60px;align-items:flex-end">
+              <div><div class="big">1/24</div><p>原版：含无依据断言</p></div>
+              <div><div class="big warm">4/23</div><p>加复核后：未见改善</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>发现与下一步</h3>
+            <ul>
+              <li>给两个商家编造了同一个客服邮箱</li>
+              <li>追问中加入资料没有的客户义务</li>
+              <li>校验联系方式和义务类表述后复测</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="tech-status" class="scene clip" data-composition-id="tech-status" data-start="66" data-duration="6" data-label="技术 现状">
+        <span class="eyebrow" data-anim>现状</span>
+        <h2 data-anim>做到哪一步</h2>
+        <div class="row" data-anim>
+          <div class="card"><span class="tag ok">已验证</span><ul><li>Harness 会话、工具循环、项目 VM</li><li>候选事实审核与确认</li><li>群聊 Bot 端到端回复</li></ul></div>
+          <div class="card"><span class="tag wip">进行中</span><ul><li>私聊 worker 接口对齐</li><li>幻觉修复与复测</li><li>任务优先的 Workbench 界面</li></ul></div>
+          <div class="card"><span class="tag plan">计划</span><ul><li>客户项目绑定与测试环境授权</li><li>测试链接与连续反馈</li><li>服务端角色权限</li></ul></div>
+        </div>
+      </section>
+
+      <section id="team" class="scene clip" data-composition-id="team" data-start="72" data-duration="6" data-label="小组成员">
+        <span class="eyebrow" data-anim>小组成员</span>
+        <h2 data-anim>谁做了什么</h2>
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:30px" data-anim>
+          <div class="card"><h3>Junyi Men</h3><p>Fieldnote 应用与生产部署、GitHub Pages、AgentAU Workbench 主线</p></div>
+          <div class="card"><h3>Classaspen</h3><p>Fieldnote 与 Harness 的任务桥接 <code>/api/fieldnote/jobs</code></p></div>
+          <div class="card"><h3>Haolan Pan</h3><p>第一版 Telegram Bot，直连 Agentaus，附测试说明</p></div>
+          <div class="card"><h3>Congyu Liu</h3><p>幻觉评测数据集与实测、Telegram 测试证据与文档</p></div>
+        </div>
+        <p class="foot" data-anim>按 GitHub 提交记录整理。</p>
+      </section>
+
+      <section id="closing" class="scene clip center" data-composition-id="closing" data-start="78" data-duration="6" data-label="结尾">
+        <h1 data-anim>让交付之后的每一天，<br /><span class="hl">都在变好</span></h1>
+        <div class="glowline" data-anim></div>
+        <p class="lede" data-anim>演示站：menjunyi.github.io/fieldnote-studio</p>
+        <p class="lede" data-anim>代码：github.com/menjunyi/fieldnote-studio · github.com/menjunyi/agentau-workbench</p>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        var TOTAL = 84;
+        var scenes = Array.prototype.map.call(document.querySelectorAll(".scene"), function (el) {
+          return { el: el, id: el.id, start: Number(el.dataset.start), duration: Number(el.dataset.duration) };
+        });
+        var lastActive = null;
+
+        function fireEntrance(el) {
+          if (window.__DECK_STILL__) return;
+          var items = el.querySelectorAll("[data-anim]");
+          if (!items.length) return;
+          gsap.fromTo(items, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, ease: "power2.out", overwrite: true });
+        }
+
+        function updateVisibility(t) {
+          var active = null;
+          for (var i = 0; i < scenes.length; i++) {
+            var s = scenes[i];
+            var on = t >= s.start && t < s.start + s.duration;
+            if (i === scenes.length - 1 && t >= TOTAL) on = true;
+            s.el.style.opacity = on ? "1" : "0";
+            s.el.style.visibility = on ? "visible" : "hidden";
+            s.el.style.pointerEvents = on ? "auto" : "none";
+            if (on) active = s;
+          }
+          if (active && active !== lastActive) {
+            lastActive = active;
+            fireEntrance(active.el);
+          }
+        }
+
+        var tl = gsap.timeline({ paused: true, onUpdate: function () { updateVisibility(tl.time()); } });
+        tl.to({}, { duration: TOTAL });
+        window.__timelines = window.__timelines || {};
+        window.__timelines["root"] = tl;
+        updateVisibility(0);
+
+        function postTimeline() {
+          parent.postMessage(
+            {
+              source: "hf-preview",
+              type: "timeline",
+              durationInFrames: TOTAL * 30,
+              scenes: scenes.map(function (s) { return { id: s.id, start: s.start, duration: s.duration }; }),
+            },
+            "*",
+          );
+        }
+        if (document.readyState === "complete") setTimeout(postTimeline, 300);
+        else window.addEventListener("load", function () { setTimeout(postTimeline, 300); });
+      })();
+    </script>
+  </body>
+</html>

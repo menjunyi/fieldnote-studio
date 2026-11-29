@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentAU × Fieldnote · 产品故事与技术实现</title>
+    <link rel="icon" href="favicon.svg" />
+    <script src="vendor/hyperframes-player.global.js"></script>
+    <script src="vendor/hyperframes-slideshow.global.js"></script>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #030b14; }
+    </style>
+  </head>
+  <body>
+    <hyperframes-slideshow tabindex="0" style="display:block;position:relative;width:100vw;height:100vh">
+      <hyperframes-player interactive style="position:absolute;inset:0" src="composition/index.html"></hyperframes-player>
+      <script type="application/hyperframes-slideshow+json">
+        {
+          "slides": [
+            { "sceneId": "cover", "notes": "开场只讲一句愿景：交付不是终点。停顿。" },
+            { "sceneId": "pain-owner", "notes": "第一个痛点：同一个问题每天被问很多遍，答案散落在文件和聊天记录里，问错还会出事。" },
+            { "sceneId": "pain-change", "notes": "第二个痛点：网站上线之后，客户想改一点东西都要排队等开发者，沟通来回好几轮。" },
+            { "sceneId": "vision", "notes": "愿景：每个小团队都有一个懂业务、守规矩、能自己改进的数字同事。" },
+            { "sceneId": "story-day1", "notes": "产品故事（虚构人物小林）。第一天：开发者用 Harness 把需求做成网站，每一步都有写入回执和检查结果。" },
+            { "sceneId": "story-week2", "notes": "第二周：员工在群里问预订规则，Bot 用小林确认过的两条事实回答。截图来自 WSL2 实测。" },
+            { "sceneId": "story-month1", "notes": "第一个月：小林想改功能，直接告诉 Bot，远程 Harness 在测试环境修改并检查，给她测试链接。这是目标体验，还没有端到端验收，要说清楚。" },
+            { "sceneId": "tech-loop", "notes": "进入技术实现。Harness 工作循环：模型选下一步，Harness 校验并执行，留下执行依据。" },
+            { "sceneId": "tech-facts", "notes": "资料怎样变成回答依据。上传内容不会自动成为已确认事实。" },
+            { "sceneId": "tech-bot", "notes": "两条 Telegram 链路。群聊链路已在 WSL2 实测；私聊 worker 还要对齐接口字段。" },
+            { "sceneId": "tech-hallucination", "notes": "如实说：首轮实测没有减少幻觉。这正是我们坚持事实确认和执行证据的原因。" },
+            { "sceneId": "tech-status", "notes": "现状与下一步。" },
+            { "sceneId": "team", "notes": "成员与主要贡献按 GitHub 提交记录整理。" },
+            { "sceneId": "closing", "notes": "回到愿景，邀请提问。" }
+          ]
+        }
+      </script>
+    </hyperframes-slideshow>
+    <script>document.querySelector("hyperframes-slideshow").focus();</script>
+  </body>
+</html>
