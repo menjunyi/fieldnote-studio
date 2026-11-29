@@ -4,6 +4,7 @@
 .agents/
 .envrc
 dist/
+node_modules/
 # Runtime data (authoritative, never committed)
 data/
 NEXORA_DATA_DIR/
