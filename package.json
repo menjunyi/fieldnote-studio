@@ -9,6 +9,10 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "test": "node --test tests/m03-citation-pairing.test.js tests/m03-modes.test.js tests/m03-retention.test.js tests/m03-storage-fix.test.js tests/production-boundary.test.js tests/request-boundary.test.js",
-    "build:site": "node scripts/build-site.mjs"
+    "build:site": "node scripts/build-site.mjs",
+    "test:bot": "node --test tests/bot-*.test.js tests/bot-*.test.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
   }
 }
