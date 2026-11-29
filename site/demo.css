@@ -225,45 +225,6 @@ main > section[id] {
   scroll-margin-top: 6rem;
 }
 
-.home-showcase .project-intro {
-  max-width: 78ch;
-}
-
-.project-components {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 1.25rem;
-  margin-block: 1.75rem;
-}
-
-.project-components div {
-  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  padding-top: .75rem;
-}
-
-.project-components dt {
-  font-weight: 700;
-}
-
-.project-components dd {
-  margin: .4rem 0 0;
-  line-height: 1.6;
-}
-
-.project-intro-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .75rem 1.25rem;
-  margin-bottom: clamp(2.5rem, 6vw, 4rem);
-}
-
-.project-intro-links a:not(.primary-link) {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-
 #demo-video {
   scroll-margin-top: 7rem;
 }
