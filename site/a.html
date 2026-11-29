@@ -30,13 +30,14 @@
 
   <main class="home-showcase member-showcase harness-showcase">
     <h1>Junyi Men</h1>
-    <p>I wrote the AgentAU Workbench that Fieldnote runs on, made it installable on macOS, Linux and Windows (via WSL2), and tested it with real runs.</p>
+    <p>I wrote the AgentAU Workbench, made it installable on macOS, Linux and Windows (via WSL2), and tested it with real runs. I then used it to write the code of the Fieldnote web app.</p>
     <p><a class="pill pill-outline" href="https://github.com/menjunyi/agentau-workbench">Harness code on GitHub ↗</a></p>
 
     <h2>Contributions</h2>
     <ol class="contribution-index">
       <li><a href="#workbench">The Workbench: controller, VM and tools</a></li>
       <li><a href="#interface">Browser control panel</a></li>
+      <li><a href="#fieldnote">Writing Fieldnote with the Workbench</a></li>
       <li><a href="#portable">Portable setup for macOS, Linux and Windows</a></li>
       <li><a href="#testing">Testing and acceptance evidence</a></li>
     </ol>
@@ -66,6 +67,19 @@
         <a href="./images/harness/workbench-ui.png"><img src="./images/harness/workbench-ui.png" width="1440" height="900" loading="lazy" alt="AgentAU Workbench Task view with the session list, tabs and the new-task form"></a>
         <figcaption>The Task view of the running Workbench, captured at the start of a session.</figcaption>
       </figure>
+    </section>
+
+    <section id="fieldnote" aria-labelledby="fieldnote-title">
+      <h2 id="fieldnote-title">Writing Fieldnote with the Workbench</h2>
+      <p>The Fieldnote web app at <a href="https://fieldnote.proairesis.digital/">fieldnote.proairesis.digital</a> was written with the Workbench. I described each increment as a task in the browser, and the Workbench edited the code and ran checks in its VM. The repository history shows the app’s main steps:</p>
+      <ul>
+        <li>The Fieldnote demo and the GitHub Pages pipeline.</li>
+        <li>The backend deployment to the Proairesis domain, with rollback to the previous launch configuration if a deployment fails.</li>
+        <li>The live AI gateway connection and material ingestion.</li>
+        <li>Grounded replies, revisions that keep the customer’s language, and scheduled and manual production updates that run one at a time.</li>
+        <li>The signed-in app, restyled to match this site and fitted to narrow mobile screens.</li>
+      </ul>
+      <p><a href="https://github.com/menjunyi/fieldnote-studio">Fieldnote code ↗</a> · <a href="https://fieldnote.proairesis.digital/">Open the app ↗</a></p>
     </section>
 
     <section id="portable" aria-labelledby="portable-title">
@@ -103,6 +117,7 @@
       <ul>
         <li><strong>Local only.</strong> The Workbench has no login layer and must not be hosted publicly. A shared deployment needs authentication and role-based access first.</li>
         <li><strong>Limited platform evidence.</strong> The full model-driven run passed on one hosted Windows machine. Physical Windows 11, Intel Mac and Linux ARM64 have no destination-device result yet. Wayland, locked screens and multiple monitors are unsupported.</li>
+        <li><strong>Large tasks re-read files.</strong> On large tasks the model reads the same files again. An early case in the repository’s feedback record was an 8,354-character file read in many chunks of 500–900 characters. I changed the read tool’s description and the build guidance, but that only guides the model. The problem remains on large tasks, and I have not measured how often it happens. Next step: keep a per-session record of files already read and their versions, and return that record instead of the same text again. After a context summary, the model needs the same record.</li>
         <li><strong>The model is still fallible.</strong> A 16-case review of desktop text tasks passed 16 of 16, but choosing the right text span still depends on the model. In an image-format check, 3 of 8 recorded responses passed validation at first and 8 of 8 passed once the prompt required a strict schema with complete boxes. Reliability on arbitrary applications is unmeasured.</li>
       </ul>
     </section>
