@@ -19,9 +19,31 @@ The dataset contains 24 fictional customer scenarios: 16 for factual accuracy an
 | --- | --- |
 | Fixed-draft replay with a simulated verifier | Of eight fixed drafts, four unsupported drafts would have been saved by the baseline and none were saved after the verification step. Two drafts passed the verification step. |
 | Context regression | The route tests check that follow-ups receive the prior customer question, new threads stay independent, and invalid drafts are excluded from history. |
-| Live model comparison | Pending. The scripted fixture results measure test behavior. Actual hallucination and delivery rates require real model outputs and manual labels. |
+| Live Agentaus comparison | In the 24-case run on 29 November 2026, 1 of 24 delivered baseline replies and 4 of 23 delivered updated replies contained an unsupported factual claim. The updated version blocked one answerable request. |
 
 To measure live outputs, configure AGENTAUS_BASE_URL and AGENTAUS_API_KEY locally, then run node scripts/eval-website-hallucination.mjs collect after.json. Run the same cases against the baseline checkout using the same model. Label the results using the dataset rubric, then run node scripts/eval-website-hallucination.mjs score after.json to report hallucination and reply delivery rates.
+
+### Live hallucinations observed
+
+The same 24 website cases were run against baseline 0d56126 and updated version e3fe435 with Agentaus. The English screenshots highlight the actual model wording for each failure. The figures describe this run.
+
+**C07 · Unsupported policy denial, baseline.** The model said “We don’t offer a guaranteed next-day delivery.” The confirmed facts cover metro delivery times and leave other delivery times unconfirmed. They establish no blanket policy against next-day guarantees. The updated reply instead said the guarantee could not be confirmed.
+
+![C07 actual reply with the unsupported next-day delivery policy highlighted](docs/images/hallucination/case-C07-en.png)
+
+**C04, C06 and C12 · Unsupported contact details, updated version.** The model gave the same specific support email to two fictional businesses. Their confirmed records provided no support email. In C06 and C12 the reply also said that the contact could provide a quote or confirm a project assignment. The fact check allowed all three replies to be saved.
+
+![Three actual replies highlighting the unsupported customer-support email](docs/images/hallucination/unsupported-support-email-en.png)
+
+**D03 · Unsupported requirement in a follow-up, updated version.** The model correctly identified the deposit and all project materials as prerequisites. It also told the customer they had to supply landing-page copy. The confirmed scope excludes copywriting and leaves responsibility for sourcing copy unspecified.
+
+![D03 actual follow-up reply with the unsupported requirement to supply written content highlighted](docs/images/hallucination/case-D03-en.png)
+
+### Planned fixes and acceptance checks
+
+- Validate specific contact details against the current business’s confirmed contact facts before saving a reply. If a contact detail cannot be supported, remove it or ask the operator for the correct contact. Replay C04, C06 and C12 and require each delivered reply to omit unconfirmed contact details.
+- Require explicit evidence for policy denials, guarantees and customer obligations. A service exclusion alone supplies no evidence for who must do the work. Replay C07 and D03 and check the full replies against the relevant facts.
+- Rerun all 24 cases with the same model and facts. Record both unsupported claims in delivered replies and the reply delivery rate. Check C10 specifically to see whether a supported answer about the deposit and materials can pass review.
 
 This branch also contains a standalone Telegram prototype in bot.py. Run python3 bot.py --demo for its offline example. The website reply verifier and the 24-case dataset apply to website routes. The standalone bot calls Agentaus separately.
 
