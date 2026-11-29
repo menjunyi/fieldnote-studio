@@ -97,8 +97,8 @@
     <section id="video" class="section wrap center">
       <h2>Demo <span class="hl">Video</span></h2>
       <p class="section-sub">Part 1 introduces the core features of Harness. Part 2 shows the end-to-end test, from a Telegram question through Fieldnote and Harness to the bot’s reply on the original message.</p>
-      <div class="media-frame">
-        <video controls playsinline preload="metadata" aria-label="Fieldnote Studio and Harness demo">
+      <div class="media-frame video-frame">
+        <video controls playsinline preload="none" poster="./images/demo-video-poster.jpg" width="2304" height="1440" aria-label="Fieldnote Studio and Harness demo">
           <source src="./videos/fieldnote-harness-demo.mp4" type="video/mp4">
         </video>
       </div>
@@ -108,9 +108,10 @@
     <!-- HOW -->
     <section id="how" class="section wrap center">
       <h2>How It <span class="hl">Works</span></h2>
-      <figure class="media-frame workflow-figure">
+      <figure class="media-frame workflow-figure" tabindex="0" aria-label="Workflow diagram. Scroll sideways on small screens.">
         <img src="./images/fieldnote-harness-workflow.svg" width="1280" height="592" loading="lazy" alt="Fieldnote Studio and Harness workflow. Telegram integration: a user sends /ask in the linked group, Fieldnote checks group access and gathers confirmed facts, the Harness agent runs the task, Fieldnote returns the result, and the bot replies to the original message. Answer quality workflow: confirm facts, plan and draft, check claims, then deliver or revise.">
       </figure>
+      <p class="fine swipe-hint">Swipe sideways to see the full diagram.</p>
     </section>
 
     <!-- LIVE TEST -->
@@ -182,7 +183,8 @@
       <p class="section-sub">The web application runs at fieldnote.proairesis.digital. This page is a static walkthrough, and stays available while the bot services are offline.</p>
       <div class="hero-actions center-actions">
         <a class="pill pill-solid" href="https://fieldnote.proairesis.digital/">Open the App</a>
-        <a class="pill pill-outline" href="https://github.com/menjunyi/fieldnote-studio">View on GitHub</a>
+        <a class="pill pill-outline" href="https://github.com/menjunyi/fieldnote-studio">Fieldnote Code</a>
+        <a class="pill pill-outline" href="https://github.com/menjunyi/agentau-workbench">Harness Code</a>
       </div>
     </section>
   </main>
@@ -190,7 +192,7 @@
   <footer class="site-footer wrap">
     <a class="brand" href="#top">Fieldnote<span>Studio</span></a>
     <span>© 2026 Fieldnote Studio · All sample businesses and messages are fictional.</span>
-    <a href="https://github.com/menjunyi/fieldnote-studio">GitHub ↗</a>
+    <span class="footer-links"><a href="https://github.com/menjunyi/fieldnote-studio">Fieldnote ↗</a> <a href="https://github.com/menjunyi/agentau-workbench">Harness ↗</a></span>
   </footer>
 </body>
 </html>

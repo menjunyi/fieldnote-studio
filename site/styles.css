@@ -157,7 +157,12 @@ h3 { font-size: 20px; font-weight: 500; }
 .media-frame { width: 100%; margin: 0; border-radius: 18px; overflow: hidden; border: 1px solid #143252;
   box-shadow: 0 0 0 1px #1aa3ff22, 0 20px 60px #00000080, 0 0 60px #1aa3ff22; background: var(--bg); }
 .media-frame video, .media-frame img { display: block; width: 100%; height: auto; }
-.media-frame video { aspect-ratio: 16 / 9; background: #000; }
+.media-frame video { aspect-ratio: 8 / 5; background: #000; object-fit: contain; }
+.video-frame { max-width: 1000px; margin: 0 auto; }
+.workflow-figure { overflow-x: auto; margin-top: 36px; }
+.workflow-figure:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.footer-links { display: inline-flex; gap: 18px; }
+.swipe-hint { display: none; margin-top: 10px; }
 .split > * { min-width: 0; }
 .shot, .tg { max-width: 100%; }
 .story-link a { color: var(--cyan); }
@@ -173,6 +178,8 @@ h3 { font-size: 20px; font-weight: 500; }
   .plan-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
+  .workflow-figure img { width: 860px; max-width: none; }
+  .swipe-hint { display: block; }
   .story-frame { aspect-ratio: 3 / 4; }
   .wrap { width: calc(100% - 36px); }
   .site-header { padding: 0 18px; height: 64px; }
