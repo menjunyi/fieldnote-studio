@@ -2,6 +2,27 @@
 
 Fieldnote Studio is a source-grounded workspace concept for turning business knowledge into clear customer conversations. This repository contains a static public walkthrough and the local-first Node application it is based on.
 
+## Telegram Bot with Fieldnote and Agentaus
+
+This branch connects a Telegram group to a Fieldnote business profile. A group member sends an addressed /ask command. The Python bot forwards the question to the local Fieldnote application, which reads the linked business's latest confirmed facts and calls its configured Agentaus gateway. The bot sends the generated reply as a reply to the original group message. Telegram replies stay outside the website's draft history.
+
+| Use case | Example |
+| --- | --- |
+| Booking information | Draft a customer reply that explains a confirmed group size limit. |
+| Updated facts | Change and reconfirm the limit in Fieldnote. The next question should use the updated value. |
+| Missing facts | Ask about an unconfirmed price. The reply should acknowledge the information gap. |
+
+### Run and verify
+
+1. Use Node.js 22 or newer and Python 3. On Windows, follow the PowerShell 7.2+ instructions in the integration guide.
+2. Create a dedicated Telegram test group and add your test bot. In Fieldnote, choose a test business and confirm the facts suitable for that group.
+3. Set the matching group ID, Fieldnote business ID, and bridge token. Enter the Telegram Bot token and Agentaus API key locally, then start Fieldnote and run python telegram-agentaus/bot.py --fieldnote.
+4. In the linked group, send /ask@YourBotUsername What is the maximum group size for a booking? Check the confirmed answer and the reply reference. Repeat after updating a confirmed fact, then try a missing fact and a message outside the linked group.
+
+This branch calls the Agentaus gateway through Fieldnote. The separate Harness branch adds the Workbench controller and its job receipts. The cases above are a verification checklist for this checkout. See the integration guide for the exact commands and expected results.
+
+[Telegram integration setup and test cases](docs/telegram-integration.md)
+
 ## Try the public demo
 
 The [interactive demo](https://menjunyi.github.io/fieldnote-studio/) has three fictional end-to-end examples:
