@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#030b14">
-  <meta name="description" content="Fieldnote Studio helps small businesses answer recurring customer questions in Telegram using information their team has reviewed and confirmed.">
+  <meta name="description" content="Haolan Pan's contributions to Fieldnote Studio's Telegram bot and Agentaus integration.">
   <title>Haolan Pan · Fieldnote Studio</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,19 @@
 
   <main class="home-showcase member-showcase">
     <h1>Haolan Pan</h1>
-    <p>Contribution page in progress.</p>
+    <p class="lede">I built the first Python bot that connected our Telegram group directly to Agentaus, then integrated it with Fieldnote Studio so group replies could use confirmed business facts.</p>
+
+    <section aria-labelledby="prototype-heading">
+      <h2 id="prototype-heading">Telegram to Agentaus</h2>
+      <p>I built the prototype to receive questions addressed to the bot in a Telegram group, send them to Agentaus for text generation, and post the answer as a reply to the original message. I tested the round trip in our Telegram test group.</p>
+    </section>
+
+    <section aria-labelledby="fieldnote-heading">
+      <h2 id="fieldnote-heading">Telegram to Fieldnote Studio</h2>
+      <p>I added a mode that sends group questions to the Fieldnote backend. The backend authorizes the request, checks that the Telegram group is linked to a business profile, and reads that profile’s latest confirmed facts. Fieldnote uses its Agentaus gateway to generate the answer, and the bot posts it back in the same Telegram thread.</p>
+      <p>A booking-limit example shows what the integration is designed to do. Confirm a limit of eight guests in Fieldnote and ask the bot about it in Telegram. Then update the confirmed limit to ten and ask again to check whether the reply reflects the change.</p>
+      <p><a href="https://github.com/menjunyi/fieldnote-studio/commit/a5e98b5167ad0ed70dcb8ee876e283e6d094c3eb">My bot and Fieldnote bridge commit</a> · <a href="https://github.com/menjunyi/fieldnote-studio/blob/af5816f20e59e6721bb59c1beab434d8ec972943/docs/telegram-integration.md">Setup and verification guide</a></p>
+    </section>
   </main>
   <footer class="site-footer wrap">
     <a class="brand" href="./">Fieldnote<span>Studio</span></a>
