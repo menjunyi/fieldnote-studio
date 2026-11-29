@@ -128,7 +128,7 @@ h3 { font-size: 20px; font-weight: 500; }
 .invite-steps li { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; }
 .invite-steps h3 { margin: 4px 0 6px; }
 .invite-steps p { color: var(--muted); font-size: 13.5px; margin: 0; overflow-wrap: anywhere; }
-.invite-steps code { color: var(--cyan); }
+.invite-steps code, .fine code { color: var(--cyan); }
 @media (max-width: 760px) { .invite { grid-template-columns: 1fr; gap: 32px; justify-items: center; } }
 
 
