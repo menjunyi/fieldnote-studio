@@ -124,8 +124,18 @@ h3 { font-size: 20px; font-weight: 500; }
 .timeline li.ok span { color: var(--ink); }
 .timeline time { font: 600 14px var(--head); color: var(--cyan); margin-right: 10px; letter-spacing: .04em; }
 
-.cmd { max-width: 640px; margin: 36px auto 12px; padding: 16px 20px; background: #020911; border: 1px solid #1e4f7e; border-radius: 12px; text-align: left; overflow-x: auto; font-size: 14px; box-shadow: 0 0 30px #0a5fb033; }
+.cmd { max-width: 640px; margin: 36px auto 12px; padding: 16px 20px; background: #020911; border: 1px solid #1e4f7e; border-radius: 12px; text-align: left; overflow-x: auto; font-size: 14px; box-shadow: 0 0 30px #0a5fb033; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fine { color: var(--dim); font-size: 12.5px; margin: 0; }
+.invite { display: grid; grid-template-columns: auto 1fr; gap: 48px; align-items: center; max-width: 860px; margin: 0 auto; text-align: left; }
+.invite-qr { display: grid; justify-items: center; gap: 12px; padding: 18px; background: linear-gradient(180deg, #0c2036, #081727); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 0 40px #0a5fb033; color: var(--cyan); font-size: 13px; text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+.invite-qr:hover { border-color: #2c8fd6; box-shadow: 0 0 0 1px #1aa3ff33, 0 10px 40px #0a5fb055; }
+.invite-qr img { display: block; width: 220px; height: 220px; border-radius: 10px; background: #fff; }
+.invite-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.invite-steps li { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; }
+.invite-steps h3 { margin: 4px 0 6px; }
+.invite-steps p { color: var(--muted); font-size: 13.5px; margin: 0; overflow-wrap: anywhere; }
+.invite-steps code { color: var(--cyan); }
+@media (max-width: 760px) { .invite { grid-template-columns: 1fr; gap: 32px; justify-items: center; } }
 
 /* demo */
 .demo-shell { display: grid; grid-template-columns: 300px 1fr; min-height: 500px; background: #081627; border: 1px solid #1a4068; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px #1aa3ff1a, 0 30px 80px #00000080, 0 0 80px #0a5fb033; }
