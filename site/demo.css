@@ -116,3 +116,154 @@ main > section[id] {
     grid-row: 1;
   }
 }
+
+.harness-showcase section[id] {
+  scroll-margin-top: 6rem;
+}
+
+.harness-showcase .contribution-index {
+  display: grid;
+  gap: .45rem;
+  padding-inline-start: 1.4rem;
+}
+
+.harness-showcase a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.harness-showcase #integration > p,
+.harness-showcase #future-work > p,
+.harness-showcase #future-work > ul {
+  max-width: none;
+}
+
+.harness-showcase .integration-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.8rem;
+  padding-inline-start: 1.3rem;
+}
+
+.harness-showcase .evidence-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+}
+
+.harness-showcase figure {
+  max-width: 54rem;
+}
+
+.harness-showcase figure img {
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.harness-showcase figcaption {
+  margin-top: .65rem;
+  line-height: 1.45;
+}
+
+.harness-showcase section > ul {
+  max-width: 72ch;
+  line-height: 1.65;
+}
+
+.harness-showcase .evidence-comparison {
+  gap: 1rem 1.5rem;
+}
+
+.harness-showcase .evidence-comparison figure {
+  margin-block-start: 0;
+}
+
+.harness-showcase .integration-case {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.integration-case h3 {
+  margin: 0;
+}
+
+.harness-showcase .integration-success {
+  display: grid;
+  gap: 1rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: center;
+}
+
+.harness-showcase .integration-case figure {
+  margin-top: 0;
+}
+
+.harness-showcase .integration-trace {
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .harness-showcase .integration-trace {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+.harness-showcase .future-work-link {
+  display: inline-block;
+  padding: .6rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  text-decoration: none;
+}
+
+.harness-showcase .future-work-link:hover,
+.harness-showcase .future-work-link:focus-visible {
+  text-decoration: underline;
+}
+
+.harness-showcase #future-work {
+  scroll-margin-top: 6rem;
+}
+
+.home-showcase .project-intro {
+  max-width: 78ch;
+}
+
+.project-components {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.25rem;
+  margin-block: 1.75rem;
+}
+
+.project-components div {
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  padding-top: .75rem;
+}
+
+.project-components dt {
+  font-weight: 700;
+}
+
+.project-components dd {
+  margin: .4rem 0 0;
+  line-height: 1.6;
+}
+
+.project-intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+
+.project-intro-links a:not(.primary-link) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+#demo-video {
+  scroll-margin-top: 7rem;
+}
