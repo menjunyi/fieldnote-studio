@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030b14">
+  <meta name="description" content="Fieldnote Studio helps small businesses answer recurring customer questions in Telegram using information their team has reviewed and confirmed.">
+  <title>Minghan Li · Fieldnote Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Fieldnote Studio home">Fieldnote<span>Studio</span></a>
+    <nav class="project-nav" aria-label="Main navigation">
+      <a href="./">Home</a>
+      <a href="./a.html">Junyi Men</a>
+      <a href="./b.html">Congyu Liu</a>
+      <a href="./c.html">Haolan Pan</a>
+      <a href="./d.html" class="active" aria-current="page">Minghan Li</a>
+    </nav>
+    <a class="pill pill-solid header-cta" href="https://fieldnote.proairesis.digital/">Open the App</a>
+  </header>
+
+  <main class="home-showcase member-showcase harness-showcase">
+    <h1>Minghan Li</h1>
+    <p>Telegram–Fieldnote–Harness integration and verifiable campaign execution in Harness. Created the project workflow diagram and produced the demo video.</p>
+
+    <h2>Contributions</h2>
+    <ol class="contribution-index">
+      <li><a href="#integration">End-to-end integration</a></li>
+      <li><a href="#planning">DAG-based campaign planning</a></li>
+      <li><a href="#verification">Fact verification and local repair</a></li>
+      <li><a href="#human-review">Versioned human review</a></li>
+      <li><a href="#testing">Harness testing and setup documentation</a></li>
+    </ol>
+
+    <a class="future-work-link" href="#future-work">Current limitations and future work ↓</a>
+
+    <section id="integration" aria-labelledby="integration-title">
+      <h2 id="integration-title">End-to-end integration</h2>
+      <p>I connected the Telegram bot to Harness through Fieldnote by building the Fieldnote–Harness bridge, then tested the full round trip in a live Telegram group. Fieldnote uses the group’s linked business and forwards only its confirmed facts. The bot waits for the Harness job to finish, then replies to the original message.</p>
+      <ol class="integration-path" aria-label="Request and response path">
+        <li>Telegram question</li>
+        <li>Confirmed facts in Fieldnote</li>
+        <li>Harness job</li>
+        <li>Reply to the original message</li>
+      </ol>
+
+      <div class="integration-case integration-success">
+        <div>
+          <h3>Booking limit answered in Telegram</h3>
+          <p>The user asked for the maximum booking size. The bot replied directly to that message using the business’s confirmed limit of <strong>eight guests</strong> and its <strong>two-day notice</strong> policy.</p>
+        </div>
+        <figure>
+          <a href="./images/harness/telegram-reply.png"><img src="./images/harness/telegram-reply.png" width="753" height="315" loading="lazy" alt="The bot replies to the original booking question with the eight-guest limit and two-day notice policy"></a>
+          <figcaption>Live Telegram test. The reply quotes the original question.</figcaption>
+        </figure>
+      </div>
+
+      <div class="integration-case">
+        <h3>Missing details traced from Harness to Telegram</h3>
+        <p>A separate request asked how bookings are confirmed. The available facts did not describe the confirmation process. Harness recorded the gap, and the bot returned the same clarification to the original message.</p>
+        <div class="evidence-grid integration-trace">
+          <figure>
+            <a href="./images/harness/harness-needs-input.png"><img src="./images/harness/harness-needs-input.png" width="1747" height="422" loading="lazy" alt="Harness completion record explaining that the booking confirmation process was absent from the confirmed facts"></a>
+            <figcaption><strong>Harness.</strong> The execution record explains which booking details were missing.</figcaption>
+          </figure>
+          <figure>
+            <a href="./images/harness/telegram-needs-input.png"><img src="./images/harness/telegram-needs-input.png" width="753" height="476" loading="lazy" alt="Telegram booking-confirmation question and the corresponding clarification attached to it"></a>
+            <figcaption><strong>Telegram.</strong> The bot replies to that question with the clarification.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="planning" aria-labelledby="planning-title">
+      <h2 id="planning-title">DAG-based campaign planning</h2>
+      <p>The requested deliverables determine which dependencies run. An Instagram-only campaign uses the facts and brief to generate one draft. A three-channel campaign adds the email and poster branches, then assembles the verified bundle.</p>
+      <div class="evidence-grid">
+        <figure>
+          <a href="./images/harness/planning-instagram-only.png"><img src="./images/harness/planning-instagram-only.png" width="1100" height="392" loading="lazy" alt="Instagram only selected, with one model attempt and a dependency graph containing facts, brief, and Instagram"></a>
+          <figcaption><strong>Instagram only.</strong> One model call and one channel in the dependency graph.</figcaption>
+        </figure>
+        <figure>
+          <a href="./images/harness/planning-three-channels.png"><img src="./images/harness/planning-three-channels.png" width="855" height="347" loading="lazy" alt="Facts and brief feed Instagram, email, and poster, which all feed the verified bundle"></a>
+          <figcaption><strong>Three channels.</strong> All drafts depend on shared facts and the creative brief before the bundle passes.</figcaption>
+        </figure>
+      </div>
+      <p>Expanding the deliverables can reuse an already verified draft if its inputs still match.</p>
+    </section>
+
+    <section id="verification" aria-labelledby="verification-title">
+      <h2 id="verification-title">Fact verification and local repair</h2>
+      <p>The verifier checks each draft’s campaign price and dates. In this comparison, the first poster was deliberately given <strong>AUD 0.01</strong> instead of <strong>AUD 48.00</strong>. The recorded failure shows the expected and observed values.</p>
+      <div class="evidence-grid evidence-comparison">
+        <figure>
+          <a href="./images/harness/verification-local.png"><img src="./images/harness/verification-local.png" width="846" height="687" loading="lazy" alt="Local repair run completed in four model attempts, with the previous poster price mismatch preserved in the evidence"></a>
+          <figcaption><strong>Local repair · 4 calls</strong><br>Only the poster was regenerated. The passing Instagram and email drafts were reused.</figcaption>
+        </figure>
+        <figure>
+          <a href="./images/harness/verification-full.png"><img src="./images/harness/verification-full.png" width="860" height="687" loading="lazy" alt="Full rerun completed in six model attempts, with the same expected AUD 48.00 and observed AUD 0.01 in the failure record"></a>
+          <figcaption><strong>Full rerun · 6 calls</strong><br>All three channel drafts were regenerated after the same injected mismatch.</figcaption>
+        </figure>
+      </div>
+      <p>Both runs passed the final check. In a separate run, Harness withheld the bundle when the poster still failed at the retry limit.</p>
+    </section>
+
+    <section id="human-review" aria-labelledby="review-title">
+      <h2 id="review-title">Versioned human review</h2>
+      <p>Choose a draft and a criterion, such as whether its claims are supported by the business facts. Save <strong>Pass</strong>, <strong>Needs revision</strong>, or <strong>Uncertain</strong> with a reason. The review follows that draft and its source inputs, so a changed version can be reviewed again.</p>
+        <figure>
+          <a href="./images/harness/review-controls.png"><img src="./images/harness/review-controls.png" width="1178" height="270" loading="lazy" alt="Human review controls for the channel, evidence criterion, outcome, and written reason in Harness"></a>
+          <figcaption>The reviewer selects a criterion and outcome, records the reason, and saves the judgment for the current draft.</figcaption>
+        </figure>
+    </section>
+
+    <section id="testing" aria-labelledby="testing-title">
+      <h2 id="testing-title">Harness testing and setup documentation</h2>
+      <ul>
+        <li>Tested the base Harness coding loop with a calculator module and Node.js tests in the dedicated VM.</li>
+        <li>Tested campaign scope, shared-input invalidation, retries, and review versioning with automated fixtures.</li>
+        <li>Tested the bridge across both local services, including duplicate messages, original-message replies, and Harness outages with simulated responses. Separately verified a successful run in a real Telegram test group.</li>
+      </ul>
+      <p><a href="https://github.com/menjunyi/fieldnote-studio/blob/feat/telegram-harness/README-TELEGRAM-HARNESS.md">Read the English integration and testing guide</a></p>
+    </section>
+
+    <section class="harness-showcase-demo" aria-labelledby="showcase-demo-title">
+      <h2 id="showcase-demo-title">Watch the full demo</h2>
+      <p>See the Harness workflow and the live Telegram round trip in one recording.</p>
+      <a href="./#demo-video">Open the demo video on Home</a>
+    </section>
+    <section id="future-work" aria-labelledby="future-work-title">
+      <h2 id="future-work-title">Current limitations and future work</h2>
+      <p>The current prototype checks explicit campaign facts and repairs failed drafts. The next step is to handle incomplete requests, conditional facts, and claims that require interpretation.</p>
+      <ul>
+        <li><strong>Clarify incomplete requests.</strong> Selecting Instagram, email, and poster defines the outputs. A request such as “use last year’s campaign as inspiration” can still leave the audience, offer, and creative direction open. Capture requirements, preferences, and open questions separately. Ask a focused question when the answer could change the offer or target audience. For reversible choices such as tone, state the assumption and proceed with a draft.</li>
+        <li><strong>Represent facts with their conditions.</strong> The current form accepts one price and one date range. A campaign may have member prices, in-store offers, and overlapping promotion periods. A correct price can still be wrong for the audience or channel. Keep each fact with its source, product, audience, channel, and validity period where applicable. Resolve which facts apply to each deliverable before checking its content. Ask the merchant to clarify when confirmed sources conflict or the conditions are missing.</li>
+        <li><strong>Check what the copy actually promises.</strong> Exact checks work for structured fields. Copy can still turn “dispatch within three business days” into “delivery within three business days” while keeping the number correct. Link each material claim to the relevant source and record whether the evidence supports it, contradicts it, or is insufficient. Route unresolved claims and subjective judgments such as brand tone to human review, with the reason saved against the draft version.</li>
+      </ul>
+      <p><strong>How to evaluate these changes.</strong> Use cases with incomplete briefs, overlapping offers, and unsupported promises. Record whether the system asks for clarification when needed, catches the issue before marking the bundle verified, and preserves drafts that still pass. Compare final verification outcomes and model calls with the current workflow.</p>
+    </section>
+  </main>
+  <footer class="site-footer wrap">
+    <a class="brand" href="./">Fieldnote<span>Studio</span></a>
+    <span>© 2026 Fieldnote Studio · All sample businesses and messages are fictional.</span>
+    <a href="https://github.com/menjunyi/fieldnote-studio">GitHub ↗</a>
+  </footer>
+</body>
+</html>

@@ -11,20 +11,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="./demo.css">
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
 
   <header class="site-header">
     <a class="brand" href="#top" aria-label="Fieldnote Studio home">Fieldnote<span>Studio</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#top" class="active">Home</a>
-      <a href="#story">Story</a>
-      <a href="#why">Why Fieldnote</a>
-      <a href="#how">How It Works</a>
-      <a href="#stories">Demo</a>
-      <a href="#status">Status</a>
+    <nav class="project-nav" aria-label="Main navigation">
+      <a href="./" class="active" aria-current="page">Home</a>
+      <a href="./a.html">Junyi Men</a>
+      <a href="./b.html">Congyu Liu</a>
+      <a href="./c.html">Haolan Pan</a>
+      <a href="./d.html">Minghan Li</a>
     </nav>
     <a class="pill pill-solid header-cta" href="https://fieldnote.proairesis.digital/">Open the App</a>
   </header>
@@ -37,7 +36,7 @@
         <p class="lede"><strong>AgentAU Harness</strong> runs an AI model in a loop of checked tool calls, with a separate Linux VM for each project. We used it to build <strong>Fieldnote Studio</strong>, where a small business turns its notes into facts a person confirms. A <strong>Telegram bot</strong> then answers staff questions from those confirmed facts only, and passed an end-to-end test in a live group.</p>
         <div class="hero-actions">
           <a class="pill pill-solid" href="#story">Watch the Story</a>
-          <a class="pill pill-outline" href="#stories">Try the Interactive Demo</a>
+          <a class="pill pill-outline" href="#video">Watch the Demo Video</a>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -94,71 +93,24 @@
       <p class="fine story-link"><a href="story/index.html">Open full screen ↗</a> · Space plays or pauses, arrow keys step through it.</p>
     </section>
 
-    <!-- WHY -->
-    <section id="why" class="section wrap center">
-      <h2>Why <span class="hl">Fieldnote?</span></h2>
-      <p class="section-sub">Staff stop searching through documents and chat history for every repeat question.</p>
-      <div class="card-grid">
-        <article class="feature">
-          <span class="icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span>
-          <h3>Confirmed Facts</h3>
-          <p>Answers draw only on details the business has reviewed, such as booking limits or delivery times.</p>
-        </article>
-        <article class="feature">
-          <span class="icon"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg></span>
-          <h3>Answers in Telegram</h3>
-          <p>Ask the bot in a linked group. It replies directly to the original message.</p>
-        </article>
-        <article class="feature">
-          <span class="icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v3M11 14h.01"/></svg></span>
-          <h3>Gaps Made Clear</h3>
-          <p>When business information is incomplete, the goal is to say so, so staff can follow up.</p>
-        </article>
-        <article class="feature">
-          <span class="icon"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span>
-          <h3>Human Reviewed</h3>
-          <p>A person confirms each fact and can shape the wording before it reaches a customer.</p>
-        </article>
+    <!-- VIDEO -->
+    <section id="video" class="section wrap center">
+      <h2>Demo <span class="hl">Video</span></h2>
+      <p class="section-sub">Part 1 introduces the core features of Harness. Part 2 shows the end-to-end test, from a Telegram question through Fieldnote and Harness to the bot’s reply on the original message.</p>
+      <div class="media-frame">
+        <video controls playsinline preload="metadata" aria-label="Fieldnote Studio and Harness demo">
+          <source src="./videos/fieldnote-harness-demo.mp4" type="video/mp4">
+        </video>
       </div>
+      <p class="fine story-link"><a href="./videos/fieldnote-harness-demo.mp4" download>Download MP4 ↓</a></p>
     </section>
 
     <!-- HOW -->
-    <section id="how" class="section wrap split">
-      <div>
-        <h2>How It <span class="hl">Works</span></h2>
-        <p class="body">Each Telegram test group is linked to a business profile in Fieldnote. When a member asks a question, Fieldnote sends it with that business’s confirmed facts to AgentAU Workbench, which calls the Agentaus API. The bot then posts the answer as a reply.</p>
-        <ol class="flow">
-          <li><b>01</b><span><strong>Telegram</strong>A group member sends an addressed <code>/ask</code> question.</span></li>
-          <li><b>02</b><span><strong>Fieldnote</strong>Loads the confirmed facts for the linked business.</span></li>
-          <li><b>03</b><span><strong>AgentAU Workbench</strong>Calls Agentaus to draft a grounded answer.</span></li>
-          <li><b>04</b><span><strong>Reply</strong>The bot answers the original message in the group.</span></li>
-        </ol>
-      </div>
-      <div class="iso" aria-hidden="true">
-        <svg viewBox="0 0 460 380">
-          <defs>
-            <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1aa3ff"/></linearGradient>
-          </defs>
-          <g stroke="#2fa8ff" stroke-width="1.2" fill="none" opacity=".7">
-            <path d="M40 220 L230 110 L420 220 L230 330 Z"/>
-            <path d="M80 220 L230 135 L380 220 L230 305 Z" opacity=".5"/>
-          </g>
-          <g stroke="#5cc4ff" stroke-width="1.6" fill="none" stroke-dasharray="5 5" class="dash">
-            <path d="M125 200 L190 165"/><path d="M270 165 L335 200"/><path d="M335 240 L270 275"/>
-          </g>
-          <g filter="url(#g2)">
-            <g transform="translate(100 175)"><path d="M0 15 L30 0 L60 15 L30 30 Z" fill="url(#top)"/><path d="M0 15 L0 45 L30 60 L30 30 Z" fill="#0b4f8a"/><path d="M60 15 L60 45 L30 60 L30 30 Z" fill="#083a68"/></g>
-            <g transform="translate(200 115)"><path d="M0 15 L30 0 L60 15 L30 30 Z" fill="url(#top)"/><path d="M0 15 L0 60 L30 75 L30 30 Z" fill="#0b4f8a"/><path d="M60 15 L60 60 L30 75 L30 30 Z" fill="#083a68"/></g>
-            <g transform="translate(300 175)"><path d="M0 15 L30 0 L60 15 L30 30 Z" fill="url(#top)"/><path d="M0 15 L0 45 L30 60 L30 30 Z" fill="#0b4f8a"/><path d="M60 15 L60 45 L30 60 L30 30 Z" fill="#083a68"/></g>
-            <g transform="translate(200 250)"><path d="M0 15 L30 0 L60 15 L30 30 Z" fill="url(#top)"/><path d="M0 15 L0 40 L30 55 L30 30 Z" fill="#0b4f8a"/><path d="M60 15 L60 40 L30 55 L30 30 Z" fill="#083a68"/></g>
-          </g>
-          <g font-family="Inter, sans-serif" font-size="11" fill="#cfe9ff" text-anchor="middle">
-            <text x="130" y="258">Telegram</text><text x="230" y="98">Fieldnote</text><text x="330" y="258">Workbench</text><text x="230" y="352">Reply</text>
-          </g>
-          <g fill="#bfe8ff"><circle cx="60" cy="80" r="1.5"/><circle cx="400" cy="60" r="1.5"/><circle cx="420" cy="320" r="1.5"/><circle cx="30" cy="330" r="1.5"/></g>
-        </svg>
-      </div>
+    <section id="how" class="section wrap center">
+      <h2>How It <span class="hl">Works</span></h2>
+      <figure class="media-frame workflow-figure">
+        <img src="./images/fieldnote-harness-workflow.svg" width="1280" height="592" loading="lazy" alt="Fieldnote Studio and Harness workflow. Telegram integration: a user sends /ask in the linked group, Fieldnote checks group access and gathers confirmed facts, the Harness agent runs the task, Fieldnote returns the result, and the bot replies to the original message. Answer quality workflow: confirm facts, plan and draft, check claims, then deliver or revise.">
+      </figure>
     </section>
 
     <!-- LIVE TEST -->
@@ -208,41 +160,6 @@
       </div>
       <pre class="cmd"><code>/ask@fieldnote_studio_assistant_bot What is the maximum group size for a booking?</code></pre>
       <p class="fine">The bot answers only after the team links the group to the correct business profile and the bot services are running.</p>
-    </section>
-
-    <!-- DEMO -->
-    <section id="stories" class="section wrap">
-      <div class="center">
-        <h2>Try It With a Business <span class="hl">Like Yours</span></h2>
-        <p class="section-sub">Three fictional examples follow the same loop: source material → reviewable facts → grounded response → human edit.</p>
-      </div>
-      <div class="demo-shell">
-        <div class="case-list" role="tablist" aria-label="Choose a use case">
-          <button class="case-tab active" role="tab" aria-selected="true" data-case="maker"><span class="case-index">01</span><span><strong>Independent maker</strong><small>Care, delivery &amp; product questions</small></span><span class="tab-arrow">→</span></button>
-          <button class="case-tab" role="tab" aria-selected="false" data-case="studio"><span class="case-index">02</span><span><strong>Creative studio</strong><small>Timing, scope &amp; boundaries</small></span><span class="tab-arrow">→</span></button>
-          <button class="case-tab" role="tab" aria-selected="false" data-case="coach"><span class="case-index">03</span><span><strong>Local food business</strong><small>Booking, group size &amp; allergies</small></span><span class="tab-arrow">→</span></button>
-          <div class="demo-disclaimer"><p>Interactive demo uses fictional businesses and sample content. It runs entirely in your browser: no AI call, data collection, account, or backend connection.</p></div>
-        </div>
-        <div class="case-stage" role="tabpanel" aria-live="polite">
-          <div class="case-topline"><div><span class="live-dot"></span><span id="case-category">PRODUCT NOTES · SAMPLE</span></div><span id="case-brand" class="case-brand">Little Fern Workshop</span></div>
-          <div class="journey">
-            <div class="journey-rail" aria-label="Use case steps">
-              <button class="journey-step current" data-step="0"><span>1</span><small>Source</small></button><i></i>
-              <button class="journey-step" data-step="1"><span>2</span><small>Review</small></button><i></i>
-              <button class="journey-step" data-step="2"><span>3</span><small>Reply</small></button><i></i>
-              <button class="journey-step" data-step="3"><span>4</span><small>Refine</small></button>
-            </div>
-            <div class="journey-content">
-              <p id="step-kicker" class="step-kicker">01 / SOURCE MATERIAL</p>
-              <h3 id="step-title">Start with the original note.</h3>
-              <p id="step-description" class="step-description"></p>
-              <div id="step-card" class="content-card"></div>
-              <div class="journey-actions"><button id="prev-step" class="text-button" disabled>← Back</button><button id="next-step" class="next-button">Review the facts <span>→</span></button></div>
-            </div>
-          </div>
-          <div class="case-footer"><span>FICTIONAL SAMPLE CONTENT</span><span>DEMO MODE <span class="footer-dot"></span></span></div>
-        </div>
-      </div>
     </section>
 
     <!-- STATUS -->

@@ -59,11 +59,12 @@ test('production host serves the application and use-case walkthrough', async ()
 
   const demo = await request('GET', '/demo/');
   assert.equal(demo.status, 200);
-  assert.match(demo.body, /Interactive demo uses fictional businesses/);
+  assert.match(demo.body, /id="video"/);
+  assert.match(demo.body, /<a href="\.\/d\.html">Minghan Li<\/a>/);
 
-  const script = await request('GET', '/demo/app.js');
-  assert.equal(script.status, 200);
-  assert.match(script.body, /const cases/);
+  const member = await request('GET', '/demo/d.html');
+  assert.equal(member.status, 200);
+  assert.match(member.body, /<h1>Minghan Li<\/h1>/);
 });
 
 test('production mutations require the exact HTTPS origin and set Secure cookies', async () => {
