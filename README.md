@@ -2,6 +2,24 @@
 
 Fieldnote Studio is a source-grounded workspace concept for turning business knowledge into clear customer conversations. This repository contains a static public walkthrough and the local-first Node application it is based on.
 
+## Telegram and Harness integration
+
+Small teams can use this branch to answer recurring customer questions in a Telegram test group. Telegram passes an addressed /ask request to Fieldnote. Fieldnote loads the linked business's confirmed facts and submits a job to AgentAU Workbench (Harness), which calls Agentaus. The bot polls for the result and replies to the original message. A local queue records progress so a restart can recover pending work.
+
+### Setup and test
+
+Run the bot, Fieldnote, and Workbench in the same Linux or Ubuntu WSL2 environment. The tested setup used Node.js 24.22.3, Python 3.14.4, Lima 2.2.1, and QEMU/KVM. Keep the Workbench controller on 127.0.0.1:8820 and Fieldnote on 127.0.0.1:4327. Use a dedicated Telegram test group, bind it to a test business, and keep service tokens and API keys out of version control.
+
+For a booking check, save two confirmed facts in Fieldnote: a maximum of eight guests and at least two days' notice. In the linked group, send /ask@YourBotUsername What is the maximum group booking size, and how far in advance should I request it? Check the original-message reply, the local Fieldnote completion receipt, and the matching Workbench session.
+
+| Evidence | Observed result |
+| --- | --- |
+| Offline bridge checks | A simulated request completed, and an unavailable Harness returned an explicit error. |
+| Live Telegram at Fieldnote 85389a7 and Workbench 0540729 | @FieldnoteHarnessJoeBot replied to the original request with both confirmed booking facts. The first attempt returned a service error. The retry completed after Fieldnote restarted. |
+| Earlier request to @AgentausTestBot | No reply was visible when the request was checked. The operator's logs and recovery were unavailable for verification. |
+
+[Three-service setup and reproduction steps](README-TELEGRAM-HARNESS.md) · [Telegram reply screenshot](docs/evidence/telegram-harness-20261129/telegram-reply.png) · [Redacted logs](docs/evidence/telegram-harness-20261129/redacted-logs.txt)
+
 ## Try the public demo
 
 The [interactive demo](https://menjunyi.github.io/fieldnote-studio/) has three fictional end-to-end examples:
@@ -21,13 +39,6 @@ node app/server.js
 ```
 
 Open `http://127.0.0.1:4327`. The local application persists to `data/` by default. Set `FIELDNOTE_DATA_DIR` to use a different private data directory. `NEXORA_DATA_DIR` is accepted as a legacy alias for the existing local service. AI generation only works when a server-side Agentaus gateway URL and key are configured; never put the key in browser code or commit it.
-
-## Telegram integration
-
-The local test bridge can submit group questions through the Harness Agent
-runtime and thread the result back to the original Telegram message. See
-[the complete English setup and live test walkthrough](README-TELEGRAM-HARNESS.md)
-and [the integration reference](docs/telegram-integration.md).
 
 ## Development checks
 
