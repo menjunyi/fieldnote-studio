@@ -194,14 +194,19 @@
     <!-- USE THE BOT -->
     <section id="use" class="section wrap center">
       <h2>Using the <span class="hl">Telegram Bot</span></h2>
-      <p class="section-sub">For members of a group the team has linked to a Fieldnote business profile.</p>
-      <div class="card-grid">
-        <article class="feature step"><span class="num">01</span><h3>Get the Invite</h3><p>Ask your group administrator for the bot’s invite link or QR code.</p></article>
-        <article class="feature step"><span class="num">02</span><h3>Add to Group</h3><p>Select <em>Add to Group</em> on the bot’s profile, or ask an administrator to add it.</p></article>
-        <article class="feature step"><span class="num">03</span><h3>Ask a Question</h3><p>Send an addressed command, using the bot’s actual username.</p></article>
-        <article class="feature step"><span class="num">04</span><h3>Read the Reply</h3><p>Look for the answer attached to your original message.</p></article>
+      <p class="section-sub">Scan the code to add the bot to your Telegram group.</p>
+      <div class="invite">
+        <a class="invite-qr" href="https://t.me/fieldnote_studio_assistant_bot?startgroup=true" target="_blank" rel="noopener">
+          <img src="./images/telegram-add-to-group-qr.svg" width="220" height="220" alt="QR code that opens Telegram’s Add to Group flow for @fieldnote_studio_assistant_bot">
+          <span>@fieldnote_studio_assistant_bot</span>
+        </a>
+        <ol class="invite-steps">
+          <li><span class="num">01</span><div><h3>Scan or Tap</h3><p>Scan the QR code with your phone camera, or tap it on mobile. Telegram opens <em>Add to Group</em>.</p></div></li>
+          <li><span class="num">02</span><div><h3>Pick Your Group</h3><p>Choose the group. You need permission to add members there.</p></div></li>
+          <li><span class="num">03</span><div><h3>Ask a Question</h3><p>Send <code>/ask@fieldnote_studio_assistant_bot</code> with your question. The bot replies to your message.</p></div></li>
+        </ol>
       </div>
-      <pre class="cmd"><code>/ask@YourBotUsername What is the maximum group size for a booking?</code></pre>
+      <pre class="cmd"><code>/ask@fieldnote_studio_assistant_bot What is the maximum group size for a booking?</code></pre>
       <p class="fine">The bot answers only after the team links the group to the correct business profile and the bot services are running.</p>
     </section>
 
