@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#030b14">
-  <meta name="description" content="Fieldnote Studio helps small businesses answer recurring customer questions in Telegram using information their team has reviewed and confirmed.">
+  <meta name="description" content="Contributions by Congyu Liu to Fieldnote Studio, including hallucination evaluation, Telegram and Harness verification, and project documentation.">
   <title>Congyu Liu · Fieldnote Studio</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,27 @@
 
   <main class="home-showcase member-showcase">
     <h1>Congyu Liu</h1>
-    <p>Contribution page in progress.</p>
+    <p class="lede">I implemented and evaluated safeguards for Fieldnote’s website replies, verified the Telegram and Harness integration on Ubuntu WSL2, and documented the results so the team can reproduce them.</p>
+
+    <section aria-labelledby="evaluation-heading">
+      <h2 id="evaluation-heading">Hallucination safeguards and evaluation</h2>
+      <p>I worked on checking website reply drafts against confirmed business facts and keeping unrelated history out of follow-up requests. I built a 24-case evaluation set with 16 factual cases and eight conversation-context cases, plus a runner for collecting and scoring replies.</p>
+      <p>I ran the same cases against the baseline and the updated version using Agentaus. Unsupported claims appeared in one of 24 delivered baseline replies and four of 23 delivered updated replies. The updated replies included an unverified support email and a requirement for the customer to supply copy that the business had never confirmed. This run exposed gaps in the review step. I documented checks for contact details, policy claims, and customer obligations as follow-up work.</p>
+      <p><a href="https://github.com/menjunyi/fieldnote-studio/commit/07888c650f7f8ae952d38daad53769f4d7ceb061">Implementation and evaluation commit</a> · <a href="https://github.com/menjunyi/fieldnote-studio/blob/824d6963e206dc0402b52cc3ab158e48422870e6/tests/fixtures/website-hallucination.json">24-case dataset</a> · <a href="https://github.com/menjunyi/fieldnote-studio/blob/824d6963e206dc0402b52cc3ab158e48422870e6/README.md#live-hallucinations-observed">Live replies and annotated screenshots</a></p>
+    </section>
+
+    <section aria-labelledby="telegram-heading">
+      <h2 id="telegram-heading">Live Telegram and Harness verification</h2>
+      <p>I set up Fieldnote and Workbench on Ubuntu WSL2, configured the temporary <code>@FieldnoteHarnessJoeBot</code>, and tested it in a Telegram group. The first request returned a service error. After restarting Fieldnote, I confirmed that the retry replied to the original message with both booking rules: up to eight guests and at least two days’ notice.</p>
+      <p>The matching local Harness job reached <code>completed</code>. I recorded the tested revisions, reproduction steps, reply screenshot, and redacted logs. The report separates the live Telegram result from simulated checks for normal completion and Harness unavailability.</p>
+      <p><a href="https://github.com/menjunyi/fieldnote-studio/blob/adc4c726be4623203aa38aab780fb9782be6b675/README-TELEGRAM-HARNESS.md#joes-wsl2-verification-on-29-november-2026">Test report and reproduction steps</a> · <a href="./images/telegram-booking-reply.png">Original Telegram screenshot</a> · <a href="https://github.com/menjunyi/fieldnote-studio/blob/adc4c726be4623203aa38aab780fb9782be6b675/docs/evidence/telegram-harness-20261129/redacted-logs.txt">Redacted logs</a></p>
+    </section>
+
+    <section aria-labelledby="documentation-heading">
+      <h2 id="documentation-heading">Bot prototype and project documentation</h2>
+      <p>I added a standalone Telegram Bot prototype with an offline demo mode. I also updated the main README with the project overview, Bot usage, test evidence, and the distinction between the GitHub Pages walkthrough and the services that handle live Telegram replies.</p>
+      <p><a href="https://github.com/menjunyi/fieldnote-studio/commit/8a6fce9cb5d46a38a03db332fdd872dfe0233266">Standalone Bot prototype commit</a> · <a href="https://github.com/menjunyi/fieldnote-studio/commit/bb3a1e17251a8d39ebe7d693aa3514b3714e0c14">Main README revision</a></p>
+    </section>
   </main>
   <footer class="site-footer wrap">
     <a class="brand" href="./">Fieldnote<span>Studio</span></a>
