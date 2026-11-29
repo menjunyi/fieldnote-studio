@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldnote Studio · The story so far</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ink:#030b14;--ink-2:#0d2138;--paper:#e8f2fc;--dim:#8ea4bb;--blue:#1aa3ff;--coral:#ff8a5c;
+  --f-display:"Oswald","Arial Narrow",sans-serif;--f-body:"Inter",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);overflow:hidden;font:16px/1.55 var(--f-body)}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+.caption{position:absolute;left:clamp(16px,4vw,56px);bottom:clamp(64px,11vh,110px);max-width:min(560px,78vw);
+  padding:clamp(14px,2vw,22px) clamp(16px,2.2vw,26px);background:color-mix(in srgb,var(--ink) 74%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-left:2px solid var(--blue);border-radius:0 14px 14px 0;
+  display:grid;gap:.45rem;transition:opacity .45s ease, transform .45s ease}
+.caption.out{opacity:0;transform:translateY(10px)}
+.caption.pain{border-left-color:var(--coral)} .caption.pain .eyebrow{color:var(--coral)}
+.eyebrow{font:600 clamp(10px,1.1vw,12px)/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.caption h2{margin:0;font:700 clamp(22px,3.2vw,40px)/1.1 var(--f-display);letter-spacing:.005em}
+.caption p{margin:0;color:#b8c8d8;font-size:clamp(13px,1.35vw,17px)}
+.caption p b{color:var(--paper);font-weight:600}
+.controls{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:12px clamp(12px,3vw,40px) 14px;
+  background:linear-gradient(transparent,#030b14e6)}
+.controls button{font:600 12px/1 var(--f-mono);letter-spacing:.06em;color:var(--paper);background:#0a1a2dcc;border:1px solid #1d4470;
+  border-radius:99px;padding:9px 12px;cursor:pointer;min-height:34px}
+.controls button:hover,.controls button:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 12px #1aa3ff55}
+.controls button[aria-current="true"]{background:var(--blue);color:var(--ink);border-color:var(--blue)}
+#play{min-width:78px}
+.chapters{display:flex;gap:6px;flex-wrap:wrap}
+.bar{flex:1;height:3px;background:var(--ink-2);border-radius:3px;min-width:40px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);box-shadow:0 0 8px var(--blue);border-radius:3px}
+.team{position:absolute;inset:0;display:grid;place-items:center;padding:24px 24px 70px;background:#030b14d9;opacity:0;pointer-events:none;transition:opacity .6s}
+.team.show{opacity:1;pointer-events:auto}
+.team .inner{max-width:900px;width:100%;display:grid;gap:16px}
+.team h2{margin:0;font:700 clamp(26px,4vw,48px)/1.1 var(--f-display)}
+.team h2 span{color:var(--blue);text-shadow:0 0 24px #1aa3ff66}
+.team .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.team .cell{border:1px solid #143252;border-radius:12px;padding:14px 16px;background:#0a1a2dcc}
+.team .cell b{display:block;font:600 16px var(--f-body);margin-bottom:4px}
+.team .cell span{font-size:14px;color:var(--dim);line-height:1.5;display:block}
+.team .fine{font:400 12px var(--f-mono);color:var(--dim);margin:0}
+@media (max-width:640px){.chapters button{padding:8px 9px}.chapters .lbl{display:none}
+  .caption{left:12px;right:12px;max-width:none;bottom:116px}.caption p{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.caption{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="caption" id="caption" aria-live="polite"><span class="eyebrow" id="capEye"></span><h2 id="capTitle"></h2><p id="capBody"></p></div>
+<div class="team" id="team" aria-hidden="true"><div class="inner">
+  <span class="eyebrow">The team</span>
+  <h2>Harness, a site it helped build, <span>and a bot.</span></h2>
+  <div class="grid">
+    <div class="cell"><b>Junyi Men</b><span>AgentAU Workbench, the Fieldnote app, production deploy and this site</span></div>
+    <div class="cell"><b>Classaspen</b><span>Fieldnote ↔ Harness job bridge (/api/fieldnote/jobs)</span></div>
+    <div class="cell"><b>Haolan Pan</b><span>First Telegram bot, connected straight to Agentaus</span></div>
+    <div class="cell"><b>Congyu Liu</b><span>Hallucination dataset and live evaluation, Telegram test evidence</span></div>
+  </div>
+  <p class="fine">Contributions taken from the GitHub commit history.</p>
+</div></div>
+<nav class="controls" aria-label="Story controls">
+  <button id="play" type="button" aria-label="Play">▶ PLAY</button>
+  <div class="chapters" id="chapters"></div>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = getComputedStyle(document.documentElement);
+const C = n => new THREE.Color(css.getPropertyValue(n).trim());
+const INK = C('--ink'), BLUE = C('--blue'), CORAL = C('--coral'), PAPER = C('--paper'), DIM = C('--dim');
+const GREY = DIM.clone().lerp(INK, .45);
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+const clamp = (x,a,b) => Math.min(b, Math.max(a, x));
+const ease = t => t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
+const lerp = (a,b,t) => a + (b-a)*t;
+const step3 = (local, vals) => { const s = clamp(local,0,vals.length-1), a = Math.min(Math.floor(s), vals.length-2); return lerp(vals[a], vals[a+1], ease(s-a)); };
+function dot() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(.45,'rgba(255,255,255,.9)'); r.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c);
+}
+function label(text, w=2.4, color='#e8f2fc') {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+  const g = c.getContext('2d'); let px = 44; do { g.font = `600 ${px}px "JetBrains Mono", Menlo, monospace`; px -= 2; } while (g.measureText(text).width > 490 && px > 12);
+  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 48);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+  s.scale.set(w, w*96/512, 1); return s;
+}
+function rectLine(w, h, color, opacity=1) {
+  const g = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-w/2,-h/2,0), new THREE.Vector3(w/2,-h/2,0), new THREE.Vector3(w/2,h/2,0), new THREE.Vector3(-w/2,h/2,0), new THREE.Vector3(-w/2,-h/2,0)]);
+  return new THREE.Line(g, new THREE.LineBasicMaterial({color, transparent:true, opacity}));
+}
+const DOT = dot();
+/* ---------- Scene 1: the problem — chat bubbles pile up ---------- */
+function makeProblem() {
+  const scene = new THREE.Scene(); scene.background = INK;
+  const phone = rectLine(3.2, 5.6, BLUE, .7); scene.add(phone);
+  const N = 140;
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .34, .04), new THREE.MeshBasicMaterial(), N);
+  scene.add(mesh);
+  const P = [], seed = [];
+  for (let i=0;i<N;i++){
+    let x, y, z, w;
+    if (i < 14) { // inside the phone, stacked from the bottom
+      x = (i%2 ? .45 : -.45); y = -2.4 + i*.36; z = .05; w = 1.6 + (i%3)*.25;
+    } else {      // the wall behind
+      const k = i-14, col = k % 14, row = Math.floor(k / 14);
+      x = (col-6.5)*1.05 + (row%2)*.4; y = (row-4.5)*.62; z = -2.2 - (k%3)*.4; w = .8 + (k%4)*.12;
+    }
+    P.push([x,y,z,w]); seed.push(Math.random()*100);
+  }
+  const m = new THREE.Object3D(), c = new THREE.Color();
+  const shown = [3, 30, 140];
+  return { scene, update(local, time){
+    const count = step3(local, shown), heat = clamp(local/2, 0, 1);
+    for (let i=0;i<N;i++){
+      const [x,y,z,w] = P[i];
+      const vis = clamp(count - i, 0, 1);
+      m.position.set(x + Math.sin(time*.5+seed[i])*.03, y - (1-vis)*.6, z);
+      m.scale.set(w*Math.max(vis,.001), Math.max(vis,.001), 1);
+      m.updateMatrix(); mesh.setMatrixAt(i, m.matrix);
+      c.copy(i<14 ? BLUE.clone().lerp(PAPER,.35) : GREY).lerp(CORAL, heat*(i%3===0?1:.65)); mesh.setColorAt(i, c);
+    }
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    phone.material.color.copy(BLUE).lerp(CORAL, heat);
+    camera.position.set(lerp(1.6, 0, heat) + Math.sin(time*.1)*.3, 0, lerp(8.5, 12.5, heat)); camera.lookAt(0,0,-.6);
+  }};
+}
+
+/* ---------- Scene 2: facts — scraps settle into two confirmed cards ---------- */
+function makeFacts() {
+  const scene = new THREE.Scene(); scene.background = INK;
+  const N = 900, CA = 220, CB = 220, CR = 160;
+  const S0 = new Float32Array(N*3), S1 = new Float32Array(N*3), seed = new Float32Array(N);
+  const card = (k, n, cx, cy, w, h, arr, i0) => {
+    const cols = Math.round(Math.sqrt(n*w/h)), rows = Math.ceil(n/cols);
+    for (let j=0;j<n;j++){ const col = j%cols, row = Math.floor(j/cols);
+      arr.set([cx + (col/(cols-1)-.5)*w, cy + (row/(rows-1)-.5)*h, 0], (i0+j)*3); }
+  };
+  for (let i=0;i<N;i++){
+    const u = Math.random()*2-1, th = Math.random()*Math.PI*2, r = 5.5*Math.cbrt(Math.random());
+    S0.set([r*Math.sqrt(1-u*u)*Math.cos(th)*1.4, r*Math.sqrt(1-u*u)*Math.sin(th)*.75, r*u*.8], i*3);
+    seed[i] = Math.random()*100;
+  }
+  S1.set(S0);
+  card(0, CA, -2.1, 1.1, 2.9, 1.25, S1, 0);
+  card(1, CB,  2.1, 1.1, 2.9, 1.25, S1, CA);
+  // rest: pushed outward, left grey
+  for (let i=CA+CB;i<N;i++){ const o=i*3; S1[o]*=1.35; S1[o+1]=S1[o+1]*1.2-.4; S1[o+2]=S1[o+2]-2.5; }
+  const S2 = new Float32Array(S1);
+  card(2, CR, 0, -1.6, 3.4, 1.0, S2, CA+CB);
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(N*3), col = new Float32Array(N*3);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col,3));
+  scene.add(new THREE.Points(geo, new THREE.PointsMaterial({size:.085, map:DOT, vertexColors:true, transparent:true, depthWrite:false})));
+  const lA = label('MAX 8 GUESTS', 2.4), lB = label("2 DAYS' NOTICE", 2.4), lR = label('USED BY THE BOT ✓', 2.6, '#5cc4ff');
+  lA.position.set(-2.1, 2.1, .1); lB.position.set(2.1, 2.1, .1); lR.position.set(0, -2.45, .1);
+  scene.add(lA, lB, lR);
+  const lp = new Float32Array(12), lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp,3));
+  lp.set([0,-1.1,0, -2.1,.45,0, 0,-1.1,0, 2.1,.45,0]);
+  const lm = new THREE.LineBasicMaterial({color:BLUE, transparent:true, opacity:0});
+  scene.add(new THREE.LineSegments(lg, lm));
+  const stages = [S0,S1,S2], tmp = new THREE.Color(), CYAN = new THREE.Color('#5cc4ff');
+  return { scene, update(local, time){
+    const s = clamp(local,0,2), a = Math.min(Math.floor(s),1), f = ease(s-a);
+    const A = stages[a], B = stages[a+1], form = ease(clamp(s,0,1)), reply = ease(clamp(s-1,0,1));
+    for (let i=0;i<N;i++){
+      const o=i*3, sd=seed[i];
+      const inCard = i < CA+CB, inReply = i >= CA+CB && i < CA+CB+CR;
+      const drift = inCard ? (1-form)*.35 : (inReply ? (1-reply)*.3 : .3);
+      pos[o]   = lerp(A[o],B[o],f)   + Math.sin(time*.4+sd)*drift;
+      pos[o+1] = lerp(A[o+1],B[o+1],f) + Math.cos(time*.33+sd*1.3)*drift;
+      pos[o+2] = lerp(A[o+2],B[o+2],f);
+      if (inCard) tmp.copy(GREY).lerp(BLUE, form);
+      else if (inReply) tmp.copy(GREY).lerp(CYAN, reply);
+      else tmp.copy(GREY).multiplyScalar(lerp(1, .55, form));
+      col[o]=tmp.r; col[o+1]=tmp.g; col[o+2]=tmp.b;
+    }
+    geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+    lA.material.opacity = lB.material.opacity = form; lR.material.opacity = reply; lm.opacity = reply*.8;
+    camera.position.set(Math.sin(time*.06)*.8*(1-form), lerp(0,.2,form), lerp(11, 8.2, s/2)); camera.lookAt(0,0,0);
+  }};
+}
+
+/* ---------- Scene 3: harness — loop, VM box, receipts ---------- */
+function makeHarness() {
+  const scene = new THREE.Scene(); scene.background = INK;
+  const root = new THREE.Group(); scene.add(root);
+  const R = 2.2;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, .025, 8, 160), new THREE.MeshBasicMaterial({color:BLUE, transparent:true, opacity:.55}));
+  ring.rotation.x = Math.PI/2; root.add(ring);
+  const names = ['TASK','MODEL','CHECK','RUN'];
+  const nodes = names.map((n,i) => {
+    const g = new THREE.Group(), a = i/4*Math.PI*2 - Math.PI/2;
+    const s = new THREE.Mesh(new THREE.SphereGeometry(.26,24,12), new THREE.MeshBasicMaterial({color: i===2 ? BLUE : PAPER}));
+    const l = label(n, 1.6); l.position.y = .55;
+    g.add(s,l); g.position.set(Math.cos(a)*R, 0, Math.sin(a)*R); root.add(g); return g;
+  });
+  const pulse = new THREE.Mesh(new THREE.SphereGeometry(.13,16,8), new THREE.MeshBasicMaterial({color:BLUE}));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({map:DOT, color:BLUE, transparent:true, depthWrite:false, opacity:.8}));
+  halo.scale.setScalar(.9); pulse.add(halo); root.add(pulse);
+  const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(6.2, 2.2, 6.2)), new THREE.LineBasicMaterial({color:BLUE, transparent:true, opacity:0}));
+  root.add(box);
+  const boxLabel = label('LINUX VM · ONE PER PROJECT', 3.6, '#5cc4ff'); boxLabel.position.set(0, 1.45, 3.1); root.add(boxLabel);
+  const NR = 26;
+  const receipts = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, .045, .75), new THREE.MeshBasicMaterial({color:PAPER}), NR);
+  receipts.position.set(4.6, -1.05, 0); root.add(receipts);
+  const m = new THREE.Object3D(), c = new THREE.Color();
+  return { scene, update(local, time){
+    const s = clamp(local,0,2), boxIn = ease(clamp(s-.6,0,.8)/.8), stack = step3(local,[0,0,NR]);
+    const a = (time*.55) % (Math.PI*2) - Math.PI/2;
+    pulse.position.set(Math.cos(a)*R, 0, Math.sin(a)*R);
+    nodes.forEach((g,i) => { const na = i/4*Math.PI*2 - Math.PI/2, d = Math.abs(Math.atan2(Math.sin(a-na), Math.cos(a-na)));
+      g.children[0].scale.setScalar(1 + clamp(.6 - d, 0, .6)); });
+    box.material.opacity = boxIn*.85; boxLabel.material.opacity = boxIn;
+    box.scale.setScalar(lerp(1.6, 1, boxIn));
+    for (let i=0;i<NR;i++){
+      const v = clamp(stack - i, 0, 1);
+      m.position.set(Math.sin(i*1.7)*.05, i*.085 + (1-v)*.8, Math.cos(i*1.3)*.05);
+      m.rotation.y = Math.sin(i*2.1)*.18; m.scale.setScalar(Math.max(v,.001));
+      m.updateMatrix(); receipts.setMatrixAt(i, m.matrix);
+      c.copy(PAPER).lerp(BLUE, (i%5===0)?.6:0); receipts.setColorAt(i, c);
+    }
+    receipts.instanceMatrix.needsUpdate = true; receipts.instanceColor.needsUpdate = true;
+    root.rotation.y = time*.06 + lerp(0, -.35, clamp(s-1,0,1));
+    const k = clamp(s-1,0,1);
+    camera.position.set(lerp(0, 2.2, k), lerp(3.2, 3.8, boxIn), lerp(7.2, 10, Math.max(boxIn*.6, k))); camera.lookAt(lerp(0,1.4,k), 0, 0);
+  }};
+}
+
+/* ---------- Scene 4: growth — a page gains a component, test → live ---------- */
+function makeGrowth() {
+  const scene = new THREE.Scene(); scene.background = INK;
+  const page = new THREE.Group(); scene.add(page);
+  const frame = rectLine(5.2, 6.4, BLUE, .8); page.add(frame);
+  const blocks = [[0,2.75,4.6,.45],[ -1.15,1.7,2.3,1.2],[1.2,1.95,2.0,.3],[1.2,1.45,2.0,.3],[0,.35,4.6,.32],[0,-.15,4.6,.32]];
+  const bmat = new THREE.MeshBasicMaterial({color:'#0d2138'});
+  blocks.forEach(([x,y,w,h]) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(w,h), bmat); b.position.set(x,y,0); page.add(b); });
+  // the new component: allergy question, assembled from points
+  const N = 420, cw = 4.6, ch = 1.2, cy = -1.25;
+  const S0 = new Float32Array(N*3), S1 = new Float32Array(N*3);
+  const cols = 42, rows = 10;
+  for (let i=0;i<N;i++){
+    const col = i%cols, row = Math.floor(i/cols);
+    S1.set([(col/(cols-1)-.5)*cw, cy + (row/(rows-1)-.5)*ch, .02], i*3);
+    S0.set([-5.5 + Math.random()*1.2, 3.8 + Math.random()*1.0, 1 + Math.random()], i*3);
+  }
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array(N*3), colA = new Float32Array(N*3);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3)); geo.setAttribute('color', new THREE.BufferAttribute(colA,3));
+  page.add(new THREE.Points(geo, new THREE.PointsMaterial({size:.07, map:DOT, vertexColors:true, transparent:true, depthWrite:false})));
+  const compLabel = label('ANY ALLERGIES?  ☐ YES  ☐ NO', 3.8); compLabel.position.set(0, cy, .05); page.add(compLabel);
+  const msg = label('OWNER: “ADD AN ALLERGY QUESTION”', 4.6, '#5cc4ff'); msg.position.set(-.6, 4.1, .6); scene.add(msg);
+  const badgeTest = label('TEST LINK · NEXT STEP', 3.4, '#ffd27a'); badgeTest.position.set(0, -3.55, .1); page.add(badgeTest);
+  const badgeLive = label('THE GOAL', 2.0, '#6fe3a5'); badgeLive.position.set(0, -3.55, .1); page.add(badgeLive);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:DOT, color:BLUE, transparent:true, depthWrite:false, opacity:0}));
+  glow.scale.set(11, 11, 1); glow.position.z = -1; scene.add(glow);
+  const tmp = new THREE.Color(), AMBER = new THREE.Color('#ffd27a'), GREEN = new THREE.Color('#6fe3a5');
+  return { scene, update(local, time){
+    const s = clamp(local,0,2), build = ease(clamp(s-.35,0,1)), live = ease(clamp(s-1.2,0,.8)/.8);
+    msg.material.opacity = clamp(1.6 - s, 0, 1) * ease(clamp(s*3+.4,0,1));
+    msg.position.y = lerp(4.1, 3.6, ease(clamp(s,0,1)));
+    for (let i=0;i<N;i++){
+      const o=i*3, jitter = (1-build)*.25;
+      pos[o]   = lerp(S0[o], S1[o], build) + Math.sin(time*.8+i)*jitter;
+      pos[o+1] = lerp(S0[o+1], S1[o+1], build) + Math.cos(time*.7+i*1.3)*jitter;
+      pos[o+2] = lerp(S0[o+2], S1[o+2], build);
+      tmp.copy(BLUE).lerp(AMBER, build*(1-live)).lerp(GREEN, live*.25);
+      colA[o]=tmp.r; colA[o+1]=tmp.g; colA[o+2]=tmp.b;
+    }
+    geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+    compLabel.material.opacity = clamp(build*1.4-.4, 0, 1);
+    badgeTest.material.opacity = clamp(build*1.5-.5,0,1) * (1-live);
+    badgeLive.material.opacity = live;
+    frame.material.color.copy(BLUE).lerp(GREEN, live*.6);
+    glow.material.opacity = live*.18 + Math.sin(time*1.5)*.02*live;
+    page.rotation.y = lerp(-.35, 0, ease(clamp(s/2,0,1))) + Math.sin(time*.2)*.03;
+    camera.position.set(lerp(-1.2, 0, s/2), lerp(.6, 0, s/2), lerp(10.5, 9.4, s/2)); camera.lookAt(0, lerp(.4, 0, s/2), 0);
+  }};
+}
+
+
+function wideLabel(text, w, color='#e8f2fc', px=34) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 96;
+  const g = c.getContext('2d'); do { g.font = `600 ${px}px "JetBrains Mono", Menlo, monospace`; px -= 1; } while (g.measureText(text).width > 1000 && px > 12);
+  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 512, 48);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+  s.scale.set(w, w*96/1024, 1); return s;
+}
+
+/* ---------- Scene: the live Telegram test, 09:35 → 09:48 → 09:50 ---------- */
+function makeLive() {
+  const scene = new THREE.Scene(); scene.background = INK;
+  const rows = [
+    {y: 2.1,  w: 5.4, col: GREY,  t1: '09:35 · TEAM BOT', t2: 'no visible reply', c2:'#8ea4bb'},
+    {y: .55,  w: 6.2, col: CORAL, t1: '09:48 · TEST BOT', t2: 'clear error: service stopped', c2:'#ffb08f'},
+    {y: -1.0, w: 6.8, col: BLUE,  t1: '09:50 · AFTER RESTART', t2: '8 guests · 2 days’ notice ✓', c2:'#e8f2fc'},
+  ];
+  const items = rows.map(r => {
+    const g = new THREE.Group();
+    const cw = 1200, ch = Math.round(cw * 1.25 / r.w), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const x = cv.getContext('2d'), hex = '#'+r.col.getHexString();
+    x.fillStyle = hex + '2e'; x.fillRect(0,0,cw,ch);
+    x.strokeStyle = hex; x.lineWidth = 6; x.strokeRect(3,3,cw-6,ch-6);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = hex; x.font = '600 46px "JetBrains Mono", Menlo, monospace'; x.fillText(r.t1, cw/2, ch*.32);
+    x.fillStyle = r.c2; let px = 66; do { x.font = `600 ${px}px "JetBrains Mono", Menlo, monospace`; px -= 2; } while (x.measureText(r.t2).width > cw*.9 && px > 20);
+    x.fillText(r.t2, cw/2, ch*.66);
+    const tex = new THREE.CanvasTexture(cv);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(r.w, 1.25), new THREE.MeshBasicMaterial({map:tex, transparent:true, opacity:0, depthWrite:false}));
+    g.add(panel); g.position.y = r.y; scene.add(g);
+    return {g, panel};
+  });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:DOT, color:BLUE, transparent:true, depthWrite:false, opacity:0}));
+  glow.scale.set(9, 4, 1); glow.position.set(1.1, -1.0, -.5); scene.add(glow);
+  return { scene, update(local, time){
+    items.forEach((it, i) => {
+      const v = ease(clamp(local - i + 1, 0, 1));
+      it.g.position.x = lerp(-9, 1.1, v); it.g.position.z = lerp(-2, 0, v);
+      it.panel.material.opacity = v;
+    });
+    glow.material.opacity = ease(clamp(local-1.3,0,.7)/.7) * (.35 + Math.sin(time*2)*.05);
+    camera.position.set(Math.sin(time*.15)*.6, .1, 9); camera.lookAt(0, 0, 0);
+  }};
+}
+
+/* ---------- Scene: measuring hallucinations, 1/24 vs 4/23 ---------- */
+function makeMeasure() {
+  const scene = new THREE.Scene(); scene.background = INK;
+  const N = 48, geo = new THREE.BoxGeometry(.3, .3, .3);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), N); scene.add(mesh);
+  const badA = new Set([5]), badB = new Set([3, 9, 14, 20]), blocked = new Set([17]);
+  const la = wideLabel('BASELINE · 1 OF 24 DELIVERED REPLIES UNSUPPORTED', 7.4, '#e8f2fc', 30); la.position.set(0, 1.55, 0);
+  const lb = wideLabel('WITH FACT CHECK · 4 OF 23 · 1 ANSWERABLE REQUEST BLOCKED', 8.2, '#e8f2fc', 28); lb.position.set(0, -.45, 0);
+  const lc = wideLabel('INVENTED SUPPORT EMAIL · UNSUPPORTED CUSTOMER OBLIGATION', 8.2, '#ffb08f', 28); lc.position.set(0, -2.45, 0);
+  scene.add(la, lb, lc);
+  const m = new THREE.Object3D(), c = new THREE.Color();
+  return { scene, update(local, time){
+    const vA = ease(clamp(local+1,0,1)), vB = ease(clamp(local,0,1)), hot = ease(clamp(local-1,0,1));
+    for (let i=0;i<N;i++){
+      const row = i < 24 ? 0 : 1, k = i % 24, v = row ? vB : vA;
+      const bad = row ? badB.has(k) : badA.has(k), blk = row && blocked.has(k);
+      m.position.set((k-11.5)*.4, row ? -1.25 : .75, 0);
+      const pul = bad ? 1 + hot*(.2 + .12*Math.sin(time*4 + k)) : 1;
+      m.scale.setScalar(Math.max(v,.001) * (blk ? .55 : pul));
+      m.rotation.set(time*.2 + k*.1, time*.3 + k*.05, 0);
+      m.updateMatrix(); mesh.setMatrixAt(i, m.matrix);
+      c.copy(bad ? CORAL : (blk ? INK.clone().lerp(DIM,.25) : BLUE.clone().lerp(INK,.35)));
+      if (bad) c.lerp(PAPER, .15*hot);
+      mesh.setColorAt(i, c);
+    }
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    la.material.opacity = vA; lb.material.opacity = vB; lc.material.opacity = hot;
+    camera.position.set(0, .2, lerp(14, 12.5, clamp(local/2,0,1))); camera.lookAt(0, -.2, 0);
+  }};
+}
+/* ---------- story: chapters and captions (all real events) ---------- */
+const CH = [
+  { name:'Problem', scene:makeProblem(), pain:true, beats:[
+    ['The problem', 'Small teams answer the same question all day.', 'At a café it’s <b>“What’s the maximum for a group booking?”</b> The answer sits in a PDF, a screenshot and an old chat.'],
+    ['The problem', 'A wrong answer costs more than a slow one.', 'Group size, notice period, allergies. A generic chatbot fills the gaps with confident guesses.'],
+    ['The problem', 'So we built three things.', '<b>Harness</b> to build and run software with evidence. <b>Fieldnote</b>, a site built with it. And a <b>Telegram bot</b> on top.'],
+  ]},
+  { name:'Harness', scene:makeHarness(), beats:[
+    ['1 · AgentAU Harness', 'A loop with checks, not a single prompt.', 'The Agentaus model proposes the next tool call. Harness checks it, runs it on the real project and feeds the result back.'],
+    ['1 · AgentAU Harness', 'Every project runs in its own Linux VM.', 'Each project is bound to its own workspace, ports and state. File, shell, browser and desktop access each have limits.'],
+    ['1 · AgentAU Harness', 'Every step leaves a receipt.', 'File writes and checks are recorded. We used Harness to edit Fieldnote’s pages and to create the Telegram bridge files.'],
+  ]},
+  { name:'Fieldnote', scene:makeFacts(), beats:[
+    ['2 · The site: Fieldnote Studio', 'Start with what the business already has.', 'Owners upload or paste notes, menus and messages. Fieldnote parses them and keeps every source.'],
+    ['2 · The site: Fieldnote Studio', 'Facts are confirmed by a person.', 'Each candidate fact carries a real citation. In our test business: <b>up to 8 guests</b>, <b>at least 2 days’ notice</b>.'],
+    ['2 · The site: Fieldnote Studio', 'Only confirmed facts are used.', 'If a citation doesn’t match its stored source, the whole summary is rejected. Live at fieldnote.proairesis.digital.'],
+  ]},
+  { name:'Bot', scene:makeLive(), beats:[
+    ['3 · The Telegram bot', 'We tested it in a real Telegram group.', 'The bot sends the question to Fieldnote, which passes it and the confirmed facts to Harness as a job. <b>09:35</b>: the team bot gave no visible reply.'],
+    ['3 · The Telegram bot', 'Failures are reported, not hidden.', '<b>09:48</b>: our test bot replied with a clear error. The local Fieldnote service had stopped.'],
+    ['3 · The Telegram bot', 'After a restart, it answered correctly.', '<b>09:50</b>: the bot replied to the original message with both confirmed facts. Verified end to end on Ubuntu WSL2.'],
+  ]},
+  { name:'Honesty', scene:makeMeasure(), beats:[
+    ['Measured, not assumed', 'Then we measured hallucinations.', '24 fictional website cases, the same Agentaus model, before and after adding a fact check.'],
+    ['Measured, not assumed', 'The first fix didn’t work yet.', 'Baseline: <b>1 of 24</b> delivered replies had an unsupported claim. With the check: <b>4 of 23</b>, and one answerable request was blocked.'],
+    ['Measured, not assumed', 'We know why, and what’s next.', 'The model invented a support email and a customer obligation. Next: validate contact details and obligations, then re-test.'],
+  ]},
+  { name:'Next', scene:makeGrowth(), beats:[
+    ['What’s next', 'Change requests through the bot.', 'A private-chat worker already relays an owner’s message to Workbench. It’s published as a draft and its API fields are still being aligned.'],
+    ['What’s next', 'Harness edits, checks and sends a test link.', 'The goal: inside an authorised test environment, the owner sees the change before it ships. Not built end to end yet.'],
+    ['What’s next', 'Launch day isn’t the finish line.', 'A digital colleague for small teams: one that knows the business, follows the rules and keeps improving.'],
+  ]},
+];
+const BEAT = 5.2, TRANS = 1.3, CHLEN = BEAT*3, TOTAL = CH.length*CHLEN, TEAM_AT = TOTAL;
+
+const rtA = new THREE.WebGLRenderTarget(1,1), rtB = new THREE.WebGLRenderTarget(1,1);
+const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const mixMat = new THREE.ShaderMaterial({
+  uniforms:{a:{value:rtA.texture}, b:{value:rtB.texture}, t:{value:0}, edge:{value:BLUE}, aspect:{value:1}},
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader:`
+    uniform sampler2D a,b; uniform float t,aspect; uniform vec3 edge; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+      return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+    void main(){
+      vec2 p = vUv*vec2(aspect,1.)*4.;
+      float v = .55*n(p) + .3*n(p*2.3) + .15*n(p*5.1);
+      float th = t*1.25 - .12;
+      float m = smoothstep(v-.03, v+.03, th);
+      vec4 col = mix(texture2D(a,vUv), texture2D(b,vUv), m);
+      float e = 1. - smoothstep(0., .035, abs(th - v));
+      gl_FragColor = vec4(col.rgb + edge*e*step(.001,t)*step(t,.999), 1.);
+    }`
+});
+quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), mixMat));
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h; camera.fov = w/h < 1.2 ? 62 : 45;
+  if (w/h >= 1.2) camera.setViewOffset(w, h, -w*.17, h*.07, w, h); else camera.setViewOffset(w, h, 0, h*.16, w, h);
+  camera.updateProjectionMatrix();
+  const pr = renderer.getPixelRatio(); rtA.setSize(w*pr, h*pr); rtB.setSize(w*pr, h*pr);
+  mixMat.uniforms.aspect.value = w/h;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- controls ---------- */
+const cap = document.getElementById('caption'), capEye = document.getElementById('capEye'), capTitle = document.getElementById('capTitle'), capBody = document.getElementById('capBody');
+const playBtn = document.getElementById('play'), bar = document.getElementById('bar'), team = document.getElementById('team');
+const chWrap = document.getElementById('chapters');
+const chBtns = CH.map((c,i) => { const b = document.createElement('button'); b.type='button';
+  b.innerHTML = `${String(i+1).padStart(2,'0')}<span class="lbl"> ${c.name.toUpperCase()}</span>`; b.setAttribute('aria-label', 'Chapter '+(i+1)+': '+c.name);
+  b.onclick = () => { T = i*CHLEN + .01; userTouched = true; setPlaying(true); }; chWrap.appendChild(b); return b; });
+const teamBtn = document.createElement('button'); teamBtn.type='button'; teamBtn.innerHTML = 'TEAM'; teamBtn.onclick = () => { T = TEAM_AT; userTouched = true; setPlaying(false); };
+chWrap.appendChild(teamBtn);
+let T = 0, playing = false, userTouched = false, last = performance.now(), shownKey = '';
+function setPlaying(p){ playing = p; playBtn.textContent = p ? '❚❚ PAUSE' : (T >= TEAM_AT ? '↺ REPLAY' : '▶ PLAY'); playBtn.setAttribute('aria-label', p ? 'Pause' : 'Play'); }
+playBtn.onclick = () => { userTouched = true; if (!playing && T >= TEAM_AT) T = 0; setPlaying(!playing); };
+addEventListener('keydown', e => {
+  if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+  else if (e.key === 'ArrowRight') { T = Math.min(TEAM_AT, (Math.floor(T/BEAT)+1)*BEAT + TRANS + .01); userTouched = true; }
+  else if (e.key === 'ArrowLeft') { T = Math.max(0, (Math.floor(T/BEAT)-1)*BEAT + TRANS + .01); userTouched = true; }
+});
+// autoplay only while visible (embedded in the site); never with reduced motion
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (reduce) return;
+  if (en.isIntersecting && en.intersectionRatio > .5) { if (!userTouched && T < TEAM_AT) setPlaying(true); }
+  else if (playing) setPlaying(false);
+}), {threshold:[0,.5,1]});
+io.observe(document.body);
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) setPlaying(false); });
+if (!reduce && window.top === window) setPlaying(true);
+setPlaying(playing);
+
+function showCaption(ci, bi){
+  const key = ci+'-'+bi; if (key === shownKey) return; shownKey = key;
+  const [eye, title, body] = CH[ci].beats[bi];
+  cap.classList.add('out');
+  setTimeout(() => { capEye.textContent = eye; capTitle.textContent = title; capBody.innerHTML = body;
+    cap.classList.toggle('pain', !!CH[ci].pain); cap.classList.remove('out'); }, reduce ? 0 : 220);
+  chBtns.forEach((b,i) => b.setAttribute('aria-current', i===ci ? 'true' : 'false'));
+}
+
+function frame(now){
+  const dt = clamp((now - last)/1000, 0, .1); last = now;
+  if (playing) { T += dt; if (T >= TEAM_AT) { T = TEAM_AT; setPlaying(false); } }
+  const time = reduce ? 0 : now/1000;
+  bar.style.width = (clamp(T/TOTAL,0,1)*100) + '%';
+  const atTeam = T >= TEAM_AT;
+  team.classList.toggle('show', atTeam); team.setAttribute('aria-hidden', atTeam ? 'false' : 'true');
+  cap.style.visibility = atTeam ? 'hidden' : 'visible';
+  teamBtn.setAttribute('aria-current', atTeam ? 'true' : 'false');
+  const tt = clamp(T, 0, TOTAL - .001);
+  const ci = Math.floor(tt / CHLEN), inCh = tt - ci*CHLEN, bi = Math.min(2, Math.floor(inCh / BEAT)), inBeat = inCh - bi*BEAT;
+  const local = bi === 0 ? 0 : (bi - 1) + ease(clamp(inBeat / TRANS, 0, 1));
+  if (!atTeam) showCaption(ci, bi); else chBtns.forEach(b => b.setAttribute('aria-current','false'));
+  // dissolve into the next chapter during the last TRANS seconds
+  const tleft = CHLEN - inCh, t = (ci < CH.length-1 && !atTeam) ? ease(clamp(1 - tleft/TRANS, 0, 1)) : 0;
+  const cur = CH[ci].scene;
+  if (t <= 0){ cur.update(local, time); renderer.setRenderTarget(null); renderer.render(cur.scene, camera); }
+  else {
+    const nxt = CH[ci+1].scene;
+    cur.update(local, time); renderer.setRenderTarget(rtA); renderer.render(cur.scene, camera);
+    nxt.update(0, time); renderer.setRenderTarget(rtB); renderer.render(nxt.scene, camera);
+    mixMat.uniforms.t.value = t; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
