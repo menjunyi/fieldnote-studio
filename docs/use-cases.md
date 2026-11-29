@@ -1,6 +1,27 @@
 # Use cases
 
-These scenarios are fictional acceptance examples for the public demo. The business facts are sample source material, and no external service is called.
+## Public site scope
+
+The public site introduces Fieldnote Studio as a way for small-business teams to answer recurring questions in Telegram using business facts they have reviewed and confirmed. Its positioning and status must match the [README](../README.md).
+
+The recorded Ubuntu WSL2 test answered a booking question with two confirmed conditions: a maximum of eight guests and at least two days' notice. The bot replied to the original Telegram message. This is historical test evidence, not a current availability check. The temporary test bot was removed from the group after verification.
+
+Keep the recorded results and planned work distinct:
+
+| Status | Scope |
+| --- | --- |
+| Verified in a live WSL2 test | Telegram question, linked business facts, Workbench generation, and a reply to the original message. |
+| Verified offline | A simulated bridge request and a clear error when Harness was unavailable. |
+| Planned | Live tests with missing or conflicting facts, delivery and returns scenarios, draft checks, conversation filtering, clarification, and hallucination and delivery measurements. |
+| Planned | Server-enforced administrator permissions, persistent bot deployment, group ownership documentation, and a published team-managed invite or QR code. |
+
+The member instructions must explain how to obtain the team's bot invite or QR code from the group administrator, add the bot if needed, and ask in a group linked to the correct Fieldnote business profile. Show `/ask@YourBotUsername What is the maximum group size for a booking?` as an example, with an instruction to replace the placeholder. Members look for the answer attached to their original message. Opening an invite alone does not link a group or start the bot services.
+
+GitHub Pages hosts the scripted walkthrough below. It runs in the browser without AI calls, accounts, data submission, or a backend connection. Live Telegram replies require the bot, Fieldnote backend, and Workbench services. A working Pages site does not prove that those services are online.
+
+## Fictional walkthroughs
+
+These scenarios are acceptance examples for the browser demo. Their business facts are fictional sample source material.
 
 ## Independent maker — Little Fern Workshop
 
@@ -34,8 +55,10 @@ These scenarios are fictional acceptance examples for the public demo. The busin
 
 ## Product behavior represented by the walkthrough
 
-1. Show the original source before presenting candidate facts.
-2. Keep each fact paired with a source reference and require visible review.
-3. Draft only from reviewed facts and state material limitations plainly.
-4. Let a person revise tone and wording without silently changing the underlying facts.
-5. Keep this public walkthrough clearly labeled as fictional and scripted; it is not live AI generation or persistent storage.
+1. Show the source notes themselves before presenting candidate facts. Keep the customer's question separate from those notes.
+2. Pair each fact with its source reference. Review checkboxes must change the confirmed state and the visible count. Require all facts needed by the scripted response to be confirmed before showing Reply or Refine, including when the visitor uses the step navigation.
+3. Draft only from confirmed facts and state the scenario's material limitations plainly. Do not describe unchecked facts as confirmed.
+4. Let a person edit the reply without changing the source facts. Preserve exact entered text, including an empty draft and text that resembles HTML. Show the complete draft without internal scrolling.
+5. Keep each case's review selections and draft in memory when moving between steps or switching cases. An explicit restart resets that case. Reloading the page restores the initial demo; do not claim persistent storage.
+6. Keep all three scenarios reachable by pointer and keyboard. Check the complete walkthrough at 390px, 768px, and 1280px widths, including long edited text.
+7. Label the walkthrough as fictional and scripted, and keep its status separate from the historical Telegram test and the planned live-bot work.
