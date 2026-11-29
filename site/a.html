@@ -28,9 +28,83 @@
     <a class="pill pill-solid header-cta" href="https://fieldnote.proairesis.digital/">Open the App</a>
   </header>
 
-  <main class="home-showcase member-showcase">
+  <main class="home-showcase member-showcase harness-showcase">
     <h1>Junyi Men</h1>
-    <p>Contribution page in progress.</p>
+    <p>I wrote the AgentAU Workbench that Fieldnote runs on, made it installable on macOS, Linux and Windows (via WSL2), and tested it with real runs.</p>
+
+    <h2>Contributions</h2>
+    <ol class="contribution-index">
+      <li><a href="#workbench">The Workbench: controller, VM and tools</a></li>
+      <li><a href="#interface">Browser control panel</a></li>
+      <li><a href="#portable">Portable setup for macOS, Linux and Windows</a></li>
+      <li><a href="#testing">Testing and acceptance evidence</a></li>
+    </ol>
+
+    <a class="future-work-link" href="#future-work">Current limitations and future work ↓</a>
+
+    <section id="workbench" aria-labelledby="workbench-title">
+      <h2 id="workbench-title">The Workbench: controller, VM and tools</h2>
+      <p>The Workbench is a local Node.js controller. A user describes a task in the browser, and the controller sends it to the model through a project-scoped gateway. The model works through typed tools: read and edit project files, run commands, and report a finish status. Each project gets its own Lima Linux VM, ports and state.</p>
+      <ul>
+        <li><strong>Commands run in the VM, not on the host.</strong> Code is copied between the workspace and the VM. <code>.git</code>, <code>.env</code>, dependencies and runtime state are excluded. Foreground jobs have bounded write and network access. A boundary the system cannot enforce stops the job instead of falling back to the host shell.</li>
+        <li><strong>The provider key stays with the controller.</strong> Project tools receive a scoped local token for the gateway. The gateway accepts only authenticated Agentaus requests.</li>
+        <li><strong>Edits are versioned.</strong> Source edits use bounded project paths and file hashes, so a stale edit is detected instead of overwriting newer work.</li>
+        <li><strong>Sessions are durable.</strong> Messages, tool attempts, errors, token usage and the structured finish result survive a browser reload.</li>
+      </ul>
+      <p>Minghan Li built the campaign workflow on top of this base. His page covers the DAG planning, fact verification and Telegram bridge.</p>
+      <figure>
+        <a href="./images/fieldnote-harness-workflow.svg"><img src="./images/fieldnote-harness-workflow.svg" width="1280" height="592" loading="lazy" alt="Fieldnote Studio and Harness workflow diagram"></a>
+        <figcaption>Project workflow diagram, created by Minghan Li. The Workbench is the Harness step.</figcaption>
+      </figure>
+    </section>
+
+    <section id="interface" aria-labelledby="interface-title">
+      <h2 id="interface-title">Browser control panel</h2>
+      <p>The interface has a session list and four views. <strong>Task</strong> holds the task form and the latest result. <strong>Activity</strong> shows every tool call and tool result. <strong>Files</strong> lists project artifacts and running processes. <strong>Settings</strong> holds the context and limits. A Stop button cancels the running task. The page binds to <code>127.0.0.1</code> because it has no multi-user login.</p>
+      <figure>
+        <a href="./images/harness/workbench-ui.png"><img src="./images/harness/workbench-ui.png" width="1440" height="900" loading="lazy" alt="AgentAU Workbench Task view with the session list, tabs and the new-task form"></a>
+        <figcaption>The Task view of the running Workbench, captured at the start of a session.</figcaption>
+      </figure>
+    </section>
+
+    <section id="portable" aria-labelledby="portable-title">
+      <h2 id="portable-title">Portable setup for macOS, Linux and Windows</h2>
+      <p>The Workbench first ran only on my Mac. I turned it into a repository that others can clone and run, with one setup command that checks prerequisites, selects a project, and creates and binds the VM.</p>
+      <ul>
+        <li><strong>macOS.</strong> Lima VZ VM, with a signed native helper for desktop control.</li>
+        <li><strong>Linux.</strong> Lima QEMU VM, with X11 and AT-SPI for desktop control.</li>
+        <li><strong>Windows.</strong> The controller runs in Ubuntu WSL2 with a Lima QEMU VM, and a Windows Python helper handles desktop control.</li>
+      </ul>
+      <p>Desktop control is optional and off by default. It needs explicit session opt-in. The model picks only fresh target IDs from an observation, and the helper rechecks the window and focus before any input.</p>
+      <p><a href="https://github.com/menjunyi/agentau-workbench">Harness repository ↗</a> · <a href="https://github.com/menjunyi/agentau-workbench/blob/main/docs/architecture.md">Architecture and boundaries ↗</a></p>
+    </section>
+
+    <section id="testing" aria-labelledby="testing-title">
+      <h2 id="testing-title">Testing and acceptance evidence</h2>
+      <p>I tested at three levels, and kept failed attempts in the record.</p>
+      <ul>
+        <li><strong>Automated checks.</strong> At the tested source, 134 tests passed with one platform-specific skip (135 total), plus syntax checks for 68 JavaScript modules. A GitHub Actions workflow runs them on every change, including native Linux X11 and Windows fixtures that need no API key.</li>
+        <li><strong>Real coding run on a Mac.</strong> In an empty project, the Workbench created a calculator module and three Node tests in a fresh VM (3 passed). It then added input validation, and the suite passed with 4 tests. I reran the tests outside the agent session and checked the interface at widths 390, 768 and 1280. The first clean install exposed a missing state directory after VM provisioning, which I fixed and covered with a regression test.</li>
+        <li><strong>Real run on Windows Server 2025 via WSL2.</strong> A fresh regular user installed and bound a VM, and the Workbench edited code in the browser. Six tests passed in the VM, and an independent verifier passed 26 more cases. With opt-in, the model typed text and clicked a button on a native Windows test window. Independent readback matched the Chinese text and the clicked title.
+          <a href="https://github.com/menjunyi/agentau-workbench/actions/runs/46159970275">CI run 46159970275 ↗</a></li>
+      </ul>
+      <p>The passing Windows run came after three failed full attempts. They stay in the <a href="https://github.com/menjunyi/agentau-workbench/blob/main/docs/acceptance.md">acceptance record</a>. In one, the model wrote an observation in prose instead of calling the tool, so I made the final check require real tool results. In another, an empty model reply stopped the task, so I added one bounded retry.</p>
+    </section>
+
+    <section class="harness-showcase-demo" aria-labelledby="showcase-demo-title">
+      <h2 id="showcase-demo-title">Watch the full demo</h2>
+      <p>Part 1 of the demo introduces the Workbench features. Part 2 shows the Telegram round trip.</p>
+      <a href="./#video">Open the demo video on Home</a>
+    </section>
+
+    <section id="future-work" aria-labelledby="future-work-title">
+      <h2 id="future-work-title">Current limitations and future work</h2>
+      <ul>
+        <li><strong>Local only.</strong> The Workbench has no login layer and must not be hosted publicly. A shared deployment needs authentication and role-based access first.</li>
+        <li><strong>Limited platform evidence.</strong> The full model-driven run passed on one hosted Windows machine. Physical Windows 11, Intel Mac and Linux ARM64 have no destination-device result yet. Wayland, locked screens and multiple monitors are unsupported.</li>
+        <li><strong>The model is still fallible.</strong> A 16-case review of desktop text tasks passed 16 of 16, but choosing the right text span still depends on the model. In an image-format check, 3 of 8 recorded responses passed validation at first and 8 of 8 passed once the prompt required a strict schema with complete boxes. Reliability on arbitrary applications is unmeasured.</li>
+      </ul>
+    </section>
   </main>
   <footer class="site-footer wrap">
     <a class="brand" href="./">Fieldnote<span>Studio</span></a>
