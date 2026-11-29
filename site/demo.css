@@ -1,0 +1,118 @@
+.home-showcase {
+  box-sizing: border-box;
+  width: min(70rem, calc(100% - 2.5rem));
+  margin-inline: auto;
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.home-showcase h1 {
+  max-width: 20ch;
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.12;
+}
+
+.home-showcase h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.home-showcase p {
+  max-width: 68ch;
+  margin: .75rem 0 1.25rem;
+  line-height: 1.65;
+}
+
+.home-showcase figure {
+  margin: 1.5rem 0 0;
+}
+
+.home-showcase img,
+.home-showcase video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .75rem;
+}
+
+.home-showcase video {
+  aspect-ratio: 8 / 5;
+  background: #040b14;
+}
+
+.home-showcase .workflow-key {
+  display: grid;
+  gap: .35rem;
+  padding-inline-start: 1.25rem;
+  margin-block: 1rem 0;
+}
+
+.home-showcase .video-demo {
+  margin-block-start: clamp(2rem, 5vw, 3.5rem);
+}
+
+.home-showcase .video-demo a {
+  display: inline-block;
+  margin-block-start: .75rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.home-showcase .workflow-details {
+  margin-block-start: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.workflow-details ol {
+  display: grid;
+  gap: .5rem;
+  max-width: 68ch;
+  padding-inline-start: 1.5rem;
+  line-height: 1.6;
+}
+
+.site-header nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+
+main > section[id] {
+  scroll-margin-top: 5rem;
+}
+
+.member-showcase section {
+  margin-top: 2rem;
+}
+
+.member-showcase main a,
+.member-showcase section a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 800px) {
+  .site-header:has(.project-nav) {
+    height: auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .65rem 1rem;
+    padding-block: .75rem;
+  }
+
+  .site-header .project-nav {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: center;
+    justify-content: start;
+    gap: clamp(.9rem, 6vw, 2rem);
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .site-header:has(.project-nav) .header-cta {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
