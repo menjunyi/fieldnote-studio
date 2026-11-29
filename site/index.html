@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#030b14">
-  <meta name="description" content="Fieldnote Studio helps small businesses answer recurring customer questions in Telegram using information their team has reviewed and confirmed.">
+  <meta name="description" content="We built AgentAU Harness, used it to build Fieldnote Studio, and put a Telegram bot on top that answers only from facts a small business has confirmed.">
   <title>Fieldnote Studio — answers grounded in what your team confirmed</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,6 +20,7 @@
     <a class="brand" href="#top" aria-label="Fieldnote Studio home">Fieldnote<span>Studio</span></a>
     <nav aria-label="Main navigation">
       <a href="#top" class="active">Home</a>
+      <a href="#story">Story</a>
       <a href="#why">Why Fieldnote</a>
       <a href="#how">How It Works</a>
       <a href="#stories">Demo</a>
@@ -32,11 +33,11 @@
     <!-- HERO -->
     <section class="hero wrap">
       <div class="hero-copy">
-        <h1>Answers Built on<br><span class="hl">What You Know</span></h1>
-        <p class="lede">Fieldnote Studio helps small businesses answer recurring customer questions in Telegram, using only information their team has reviewed and confirmed.</p>
+        <h1>A Harness, a Site,<br><span class="hl">and a Bot</span></h1>
+        <p class="lede"><strong>AgentAU Harness</strong> runs an AI model in a loop of checked tool calls, with a separate Linux VM for each project. We used it to build <strong>Fieldnote Studio</strong>, where a small business turns its notes into facts a person confirms. A <strong>Telegram bot</strong> then answers staff questions from those confirmed facts only, and passed an end-to-end test in a live group.</p>
         <div class="hero-actions">
-          <a class="pill pill-solid" href="#stories">Try the Interactive Demo</a>
-          <a class="pill pill-outline" href="#how">Discover How It Works</a>
+          <a class="pill pill-solid" href="#story">Watch the Story</a>
+          <a class="pill pill-outline" href="#stories">Try the Interactive Demo</a>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -81,6 +82,16 @@
           <path d="M270 225 C 250 205, 260 185, 290 160" stroke="#5cc4ff" stroke-width="1.2" fill="none" stroke-dasharray="4 4" class="dash"/>
         </svg>
       </div>
+    </section>
+
+    <!-- STORY -->
+    <section id="story" class="section wrap center">
+      <h2>The Story <span class="hl">So Far</span></h2>
+      <p class="section-sub">About ninety seconds: the problem, the harness, the site it helped build, the bot, what we measured, and what comes next. Everything shown happened in our real tests.</p>
+      <div class="story-frame">
+        <iframe src="story/index.html" title="Animated story: AgentAU Harness, Fieldnote Studio and the Telegram bot" loading="lazy" allow="fullscreen"></iframe>
+      </div>
+      <p class="fine story-link"><a href="story/index.html">Open full screen ↗</a> · Space plays or pauses, arrow keys step through it.</p>
     </section>
 
     <!-- WHY -->
@@ -237,7 +248,7 @@
         <article class="plan featured"><span class="ribbon">Verified Live</span><p class="plan-tag">Live Telegram test</p><h3>Booking answer</h3><p>The bot answered a booking question from two confirmed facts. The matching local Harness job completed.</p></article>
         <article class="plan done"><p class="plan-tag">Verified offline</p><h3>Bridge checks</h3><p>A simulated request completed, and a clear error returned when Harness was unavailable.</p></article>
         <article class="plan"><p class="plan-tag">Planned</p><h3>Harder questions</h3><p>Test missing or conflicting facts with real requests, and add delivery, returns and service scope.</p></article>
-        <article class="plan"><p class="plan-tag">Planned</p><h3>Fewer hallucinations</h3><p>Check drafts against confirmed facts, filter unrelated history, and ask when evidence is missing. Measure before and after.</p></article>
+        <article class="plan done"><p class="plan-tag">Measured</p><h3>Hallucination check</h3><p>24 fictional cases, same model: the baseline delivered 1 of 24 replies with an unsupported claim; with a fact check, 4 of 23. Next: validate contact details and obligations, then re-test.</p></article>
         <article class="plan"><p class="plan-tag">Planned</p><h3>Role-based access</h3><p>Group members can ask. Only authorised admins edit facts, settings or group links, enforced on the server.</p></article>
         <article class="plan"><p class="plan-tag">Planned</p><h3>Persistent bot</h3><p>A long-running deployment, named owners for each linked group, and a public invite or QR code.</p></article>
       </div>
