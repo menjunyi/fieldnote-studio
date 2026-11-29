@@ -2,6 +2,31 @@
 
 Fieldnote Studio is a source-grounded workspace concept for turning business knowledge into clear customer conversations. This repository contains a static public walkthrough and the local-first Node application it is based on.
 
+## Website reply grounding and evaluation
+
+This branch improves the website's Reply to a customer workflow. It supplies only confirmed, non-empty brand facts and verifies drafts against that evidence before saving them. For a follow-up, it uses the previous customer question to resolve references and excludes older generated replies. New conversations start with fresh context, and reply history is scoped to the user and business.
+
+### Run the evaluation
+
+Use Node.js 22 or newer. From the repository root, run the following offline checks:
+
+    node --test tests/reply-grounding.test.js
+    node scripts/eval-website-hallucination.mjs validate
+
+The dataset contains 24 fictional customer scenarios: 16 for factual accuracy and eight for conversation context. It includes expected behavior and specific error criteria for each case.
+
+| Check | Result |
+| --- | --- |
+| Fixed-draft replay with a simulated verifier | Of eight fixed drafts, four unsupported drafts would have been saved by the baseline and none were saved after the verification step. Two drafts passed the verification step. |
+| Context regression | The route tests check that follow-ups receive the prior customer question, new threads stay independent, and invalid drafts are excluded from history. |
+| Live model comparison | Pending. The scripted fixture results measure test behavior. Actual hallucination and delivery rates require real model outputs and manual labels. |
+
+To measure live outputs, configure AGENTAUS_BASE_URL and AGENTAUS_API_KEY locally, then run node scripts/eval-website-hallucination.mjs collect after.json. Run the same cases against the baseline checkout using the same model. Label the results using the dataset rubric, then run node scripts/eval-website-hallucination.mjs score after.json to report hallucination and reply delivery rates.
+
+This branch also contains a standalone Telegram prototype in bot.py. Run python3 bot.py --demo for its offline example. The website reply verifier and the 24-case dataset apply to website routes. The standalone bot calls Agentaus separately.
+
+[Evaluation guide and scoring rubric](docs/hallucination-evaluation.md) · [24-case website dataset](tests/fixtures/website-hallucination.json)
+
 ## Try the public demo
 
 The [interactive demo](https://menjunyi.github.io/fieldnote-studio/) has three fictional end-to-end examples:
