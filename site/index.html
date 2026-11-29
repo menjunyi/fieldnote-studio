@@ -153,8 +153,21 @@
     <!-- LIVE TEST -->
     <section id="telegram" class="section wrap split split-rev">
       <figure class="shot">
-        <img src="images/telegram-booking-reply.png" width="510" height="454" loading="lazy" alt="Telegram test group: the first request returns a service error, and the retry gets a reply stating group bookings accept up to eight guests with at least two days’ notice.">
-        <figcaption>Live test on Ubuntu WSL2 with the temporary test bot, removed from the group after verification.</figcaption>
+        <div class="tg" role="log" aria-label="Transcript of the live Telegram test">
+          <p class="tg-sys">Joseph Liu added Fieldnote Harness Test</p>
+          <div class="tg-msg out"><p><span class="tg-cmd">/ask@FieldnoteHarnessJoeBot</span> What is the maximum group size for a booking?</p><time>9:48 AM ✓</time></div>
+          <div class="tg-row"><span class="tg-av">FT</span><div class="tg-msg in">
+            <b class="tg-name">Fieldnote Harness Test</b>
+            <blockquote><b>Joseph Liu</b><span>/ask@FieldnoteHarnessJoeBot What is the maximum group…</span></blockquote>
+            <p class="tg-err">Fieldnote could not run this request through Harness.</p><time>9:48 AM</time></div></div>
+          <div class="tg-msg out"><p><span class="tg-cmd">/ask@FieldnoteHarnessJoeBot</span> What is the maximum group booking size, and how far in advance should I request it?</p><time>9:50 AM ✓</time></div>
+          <div class="tg-row"><span class="tg-av">FT</span><div class="tg-msg in ok">
+            <b class="tg-name">Fieldnote Harness Test</b>
+            <blockquote><b>Joseph Liu</b><span>/ask@FieldnoteHarnessJoeBot What is the maximum group bo…</span></blockquote>
+            <p>Thank you for your enquiry. We accept group bookings for <mark>up to eight guests</mark>, and group bookings require <mark>at least two days advance notice</mark>. If you need to book for a larger party or have additional requirements, please let us know and we will do our best to assist.</p><time>9:50 AM</time></div></div>
+          <p class="tg-sys">Joseph Liu removed Fieldnote Harness Test</p>
+        </div>
+        <figcaption>Transcript of the live test on Ubuntu WSL2 with the temporary test bot, removed from the group after verification. Highlights mark the two confirmed facts. <a href="images/telegram-booking-reply.png">View original screenshot ↗</a></figcaption>
       </figure>
       <div>
         <h2>Verified in a <span class="hl">Live Telegram Test</span></h2>
