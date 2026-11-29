@@ -3,68 +3,204 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ef">
-  <meta name="description" content="A source-grounded workspace for turning business knowledge into useful customer conversations.">
-  <title>Fieldnote Studio — make every answer traceable</title>
+  <meta name="theme-color" content="#030b14">
+  <meta name="description" content="Fieldnote Studio helps small businesses answer recurring customer questions in Telegram using information their team has reviewed and confirmed.">
+  <title>Fieldnote Studio — answers grounded in what your team confirmed</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="Fieldnote Studio home"><span class="brand-mark">F</span><span>fieldnote<span class="brand-light"> studio</span></span></a>
+    <a class="brand" href="#top" aria-label="Fieldnote Studio home">Fieldnote<span>Studio</span></a>
     <nav aria-label="Main navigation">
-      <a href="#how">How it works</a>
-      <a href="#stories">Use cases</a>
+      <a href="#top" class="active">Home</a>
+      <a href="#why">Why Fieldnote</a>
+      <a href="#how">How It Works</a>
+      <a href="#stories">Demo</a>
+      <a href="#status">Status</a>
     </nav>
-    <a class="header-cta" href="#stories">Explore the demo <span aria-hidden="true">↗</span></a>
+    <a class="pill pill-solid header-cta" href="https://fieldnote.proairesis.digital/">Open the App</a>
   </header>
 
   <main id="top">
-    <section class="hero section-wrap">
+    <!-- HERO -->
+    <section class="hero wrap">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR KNOWLEDGE, PUT TO WORK</p>
-        <h1>Good answers start<br>with <em>what you know.</em></h1>
-        <p class="hero-lede">Keep the facts close. Turn scattered notes into clear, useful customer conversations—without making things up.</p>
-        <a class="primary-link" href="#stories">See the work in action <span aria-hidden="true">↓</span></a>
-        <div class="hero-proof"><span class="proof-icon">✳</span><span>Source first. Human reviewed. Ready to use.</span></div>
-      </div>
-      <div class="hero-art" aria-label="Illustration of notes being organised into a customer response">
-        <div class="art-paper paper-back"><i></i><i></i><i></i></div>
-        <div class="art-paper paper-front"><span class="paper-label">FIELD NOTE · 014</span><strong>What we know<br>about our work</strong><div class="paper-rule"></div><span class="paper-quote">“Small batches, made<br>with care in Canberra.”</span><span class="paper-check">✓</span></div>
-        <div class="orbit orbit-one">01 <span>source</span></div><div class="orbit orbit-two">02 <span>answer</span></div>
-        <div class="art-spark spark-a">✳</div><div class="art-spark spark-b">✳</div>
-      </div>
-      <div class="hero-bottom"><span>BUILT FOR PEOPLE WHO KNOW THEIR BUSINESS</span><span>01 — 03 <span class="scroll-line"></span> SCROLL TO EXPLORE</span></div>
-    </section>
-
-    <section id="how" class="how-section">
-      <div class="section-wrap how-inner">
-        <div><p class="eyebrow">A CALMER WAY TO ANSWER</p><h2>From scattered knowledge<br>to a considered reply.</h2></div>
-        <div class="steps-row">
-          <article class="step"><span class="step-number">01</span><h3>Gather the source</h3><p>Bring in notes, policies, product details or the words your team already uses.</p></article>
-          <article class="step"><span class="step-number">02</span><h3>Confirm what’s true</h3><p>Review candidate facts with their source beside them. Nothing becomes truth by accident.</p></article>
-          <article class="step"><span class="step-number">03</span><h3>Write with care</h3><p>Shape a clear response from confirmed details, then adjust it for the person asking.</p></article>
+        <h1>Answers Built on<br><span class="hl">What You Know</span></h1>
+        <p class="lede">Fieldnote Studio helps small businesses answer recurring customer questions in Telegram, using only information their team has reviewed and confirmed.</p>
+        <div class="hero-actions">
+          <a class="pill pill-solid" href="#stories">Try the Interactive Demo</a>
+          <a class="pill pill-outline" href="#how">Discover How It Works</a>
         </div>
       </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 520 440" class="hero-svg">
+          <defs>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+            <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f3556" stop-opacity=".9"/><stop offset="1" stop-color="#061a2e" stop-opacity=".9"/></linearGradient>
+            <linearGradient id="bubble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1aa3ff"/><stop offset="1" stop-color="#0b5fbf"/></linearGradient>
+          </defs>
+          <ellipse cx="260" cy="250" rx="200" ry="150" fill="#0a7bd6" opacity=".22" filter="url(#softglow)"/>
+          <g class="mesh" stroke="#5cc4ff" stroke-width=".8" fill="none" opacity=".55">
+            <path d="M60 120 L130 60 L210 90 L150 160 Z M210 90 L300 40 L360 110 L290 150 Z M150 160 L290 150 L250 230 Z M360 110 L450 90 L470 190 L400 210 Z M290 150 L400 210 L330 270 L250 230 Z M60 120 L150 160 L90 240 Z M90 240 L250 230 L190 320 Z M400 210 L470 190 L440 300 L330 270 Z M190 320 L330 270 L300 370 Z M330 270 L440 300 L380 390 L300 370 Z"/>
+          </g>
+          <g fill="#bfe8ff" filter="url(#glow)">
+            <circle cx="60" cy="120" r="2.4"/><circle cx="130" cy="60" r="2.4"/><circle cx="210" cy="90" r="3"/><circle cx="150" cy="160" r="2.4"/><circle cx="300" cy="40" r="2.4"/><circle cx="360" cy="110" r="3"/><circle cx="290" cy="150" r="2.4"/><circle cx="450" cy="90" r="2.4"/><circle cx="470" cy="190" r="2.4"/><circle cx="400" cy="210" r="3"/><circle cx="250" cy="230" r="2.4"/><circle cx="90" cy="240" r="2.4"/><circle cx="330" cy="270" r="3"/><circle cx="190" cy="320" r="2.4"/><circle cx="440" cy="300" r="2.4"/><circle cx="300" cy="370" r="2.4"/><circle cx="380" cy="390" r="2.4"/>
+          </g>
+          <!-- fact card -->
+          <g transform="translate(70 150) rotate(-6)">
+            <rect width="200" height="150" rx="14" fill="url(#card)" stroke="#2fa8ff" stroke-width="1.2"/>
+            <text x="18" y="30" fill="#5cc4ff" font-family="Inter, sans-serif" font-size="10" letter-spacing="2">CONFIRMED FACTS</text>
+            <g font-family="Inter, sans-serif" font-size="12" fill="#e6f3ff">
+              <circle cx="24" cy="58" r="7" fill="#1aa3ff"/><path d="M20.5 58l2.5 2.5 4.5-5" stroke="#fff" stroke-width="1.6" fill="none"/>
+              <text x="40" y="62">Up to 8 guests</text>
+              <circle cx="24" cy="88" r="7" fill="#1aa3ff"/><path d="M20.5 88l2.5 2.5 4.5-5" stroke="#fff" stroke-width="1.6" fill="none"/>
+              <text x="40" y="92">Book 2 days ahead</text>
+              <circle cx="24" cy="118" r="7" fill="none" stroke="#5cc4ff" stroke-dasharray="2 2"/>
+              <text x="40" y="122" fill="#86a9c6">Gap? Ask staff</text>
+            </g>
+          </g>
+          <!-- chat bubbles -->
+          <g transform="translate(290 120)">
+            <rect width="190" height="54" rx="18" fill="#0d2742" stroke="#2c6fa8"/>
+            <text x="16" y="23" fill="#8fc9f5" font-family="Inter, sans-serif" font-size="10">/ask</text>
+            <text x="16" y="40" fill="#e6f3ff" font-family="Inter, sans-serif" font-size="11">Max group booking size?</text>
+          </g>
+          <g transform="translate(250 220)" filter="url(#glow)">
+            <rect width="220" height="70" rx="18" fill="url(#bubble)"/>
+            <text x="16" y="28" fill="#fff" font-family="Inter, sans-serif" font-size="11.5">Up to eight guests, booked at</text>
+            <text x="16" y="46" fill="#fff" font-family="Inter, sans-serif" font-size="11.5">least two days in advance.</text>
+          </g>
+          <path d="M270 225 C 250 205, 260 185, 290 160" stroke="#5cc4ff" stroke-width="1.2" fill="none" stroke-dasharray="4 4" class="dash"/>
+        </svg>
+      </div>
     </section>
 
-    <section id="stories" class="stories-section section-wrap">
-      <div class="stories-heading"><div><p class="eyebrow">THREE REALISTIC WORKFLOWS</p><h2>Try it with a business<br>like yours.</h2></div><p class="stories-intro">Each story follows a complete loop: source material → reviewed facts → customer response → human edit.</p></div>
+    <!-- WHY -->
+    <section id="why" class="section wrap center">
+      <h2>Why <span class="hl">Fieldnote?</span></h2>
+      <p class="section-sub">Staff stop searching through documents and chat history for every repeat question.</p>
+      <div class="card-grid">
+        <article class="feature">
+          <span class="icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span>
+          <h3>Confirmed Facts</h3>
+          <p>Answers draw only on details the business has reviewed, such as booking limits or delivery times.</p>
+        </article>
+        <article class="feature">
+          <span class="icon"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg></span>
+          <h3>Answers in Telegram</h3>
+          <p>Ask the bot in a linked group. It replies directly to the original message.</p>
+        </article>
+        <article class="feature">
+          <span class="icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v3M11 14h.01"/></svg></span>
+          <h3>Gaps Made Clear</h3>
+          <p>When business information is incomplete, the goal is to say so, so staff can follow up.</p>
+        </article>
+        <article class="feature">
+          <span class="icon"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span>
+          <h3>Human Reviewed</h3>
+          <p>A person confirms each fact and can shape the wording before it reaches a customer.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section id="how" class="section wrap split">
+      <div>
+        <h2>How It <span class="hl">Works</span></h2>
+        <p class="body">Each Telegram test group is linked to a business profile in Fieldnote. When a member asks a question, Fieldnote sends it with that business’s confirmed facts to AgentAU Workbench, which calls the Agentaus API. The bot then posts the answer as a reply.</p>
+        <ol class="flow">
+          <li><b>01</b><span><strong>Telegram</strong>A group member sends an addressed <code>/ask</code> question.</span></li>
+          <li><b>02</b><span><strong>Fieldnote</strong>Loads the confirmed facts for the linked business.</span></li>
+          <li><b>03</b><span><strong>AgentAU Workbench</strong>Calls Agentaus to draft a grounded answer.</span></li>
+          <li><b>04</b><span><strong>Reply</strong>The bot answers the original message in the group.</span></li>
+        </ol>
+      </div>
+      <div class="iso" aria-hidden="true">
+        <svg viewBox="0 0 460 380">
+          <defs>
+            <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1aa3ff"/></linearGradient>
+          </defs>
+          <g stroke="#2fa8ff" stroke-width="1.2" fill="none" opacity=".7">
+            <path d="M40 220 L230 110 L420 220 L230 330 Z"/>
+            <path d="M80 220 L230 135 L380 220 L230 305 Z" opacity=".5"/>
+          </g>
+          <g stroke="#5cc4ff" stroke-width="1.6" fill="none" stroke-dasharray="5 5" class="dash">
+            <path d="M125 200 L190 165"/><path d="M270 165 L335 200"/><path d="M335 240 L270 275"/>
+          </g>
+          <g filter="url(#g2)">
+            <g transform="translate(100 175)"><path d="M0 15 L30 0 L60 15 L30 30 Z" fill="url(#top)"/><path d="M0 15 L0 45 L30 60 L30 30 Z" fill="#0b4f8a"/><path d="M60 15 L60 45 L30 60 L30 30 Z" fill="#083a68"/></g>
+            <g transform="translate(200 115)"><path d="M0 15 L30 0 L60 15 L30 30 Z" fill="url(#top)"/><path d="M0 15 L0 60 L30 75 L30 30 Z" fill="#0b4f8a"/><path d="M60 15 L60 60 L30 75 L30 30 Z" fill="#083a68"/></g>
+            <g transform="translate(300 175)"><path d="M0 15 L30 0 L60 15 L30 30 Z" fill="url(#top)"/><path d="M0 15 L0 45 L30 60 L30 30 Z" fill="#0b4f8a"/><path d="M60 15 L60 45 L30 60 L30 30 Z" fill="#083a68"/></g>
+            <g transform="translate(200 250)"><path d="M0 15 L30 0 L60 15 L30 30 Z" fill="url(#top)"/><path d="M0 15 L0 40 L30 55 L30 30 Z" fill="#0b4f8a"/><path d="M60 15 L60 40 L30 55 L30 30 Z" fill="#083a68"/></g>
+          </g>
+          <g font-family="Inter, sans-serif" font-size="11" fill="#cfe9ff" text-anchor="middle">
+            <text x="130" y="258">Telegram</text><text x="230" y="98">Fieldnote</text><text x="330" y="258">Workbench</text><text x="230" y="352">Reply</text>
+          </g>
+          <g fill="#bfe8ff"><circle cx="60" cy="80" r="1.5"/><circle cx="400" cy="60" r="1.5"/><circle cx="420" cy="320" r="1.5"/><circle cx="30" cy="330" r="1.5"/></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- LIVE TEST -->
+    <section id="telegram" class="section wrap split split-rev">
+      <figure class="shot">
+        <img src="images/telegram-booking-reply.png" width="510" height="454" loading="lazy" alt="Telegram test group: the first request returns a service error, and the retry gets a reply stating group bookings accept up to eight guests with at least two days’ notice.">
+        <figcaption>Live test on Ubuntu WSL2 with the temporary test bot, removed from the group after verification.</figcaption>
+      </figure>
+      <div>
+        <h2>Verified in a <span class="hl">Live Telegram Test</span></h2>
+        <p class="body">A group member asked about the maximum booking size and how far ahead to book. The bot replied to the original message with the two confirmed conditions: up to eight guests, and at least two days’ notice.</p>
+        <ul class="timeline">
+          <li><time>09:35</time><span>Team bot request: no visible reply. Cause unverified.</span></li>
+          <li><time>09:48</time><span>Local test bot returned a clear error. The Fieldnote service had stopped.</span></li>
+          <li class="ok"><time>09:50</time><span>After a restart, the request completed and the bot replied with both confirmed facts.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- USE THE BOT -->
+    <section id="use" class="section wrap center">
+      <h2>Using the <span class="hl">Telegram Bot</span></h2>
+      <p class="section-sub">For members of a group the team has linked to a Fieldnote business profile.</p>
+      <div class="card-grid">
+        <article class="feature step"><span class="num">01</span><h3>Get the Invite</h3><p>Ask your group administrator for the bot’s invite link or QR code.</p></article>
+        <article class="feature step"><span class="num">02</span><h3>Add to Group</h3><p>Select <em>Add to Group</em> on the bot’s profile, or ask an administrator to add it.</p></article>
+        <article class="feature step"><span class="num">03</span><h3>Ask a Question</h3><p>Send an addressed command, using the bot’s actual username.</p></article>
+        <article class="feature step"><span class="num">04</span><h3>Read the Reply</h3><p>Look for the answer attached to your original message.</p></article>
+      </div>
+      <pre class="cmd"><code>/ask@YourBotUsername What is the maximum group size for a booking?</code></pre>
+      <p class="fine">The bot answers only after the team links the group to the correct business profile and the bot services are running.</p>
+    </section>
+
+    <!-- DEMO -->
+    <section id="stories" class="section wrap">
+      <div class="center">
+        <h2>Try It With a Business <span class="hl">Like Yours</span></h2>
+        <p class="section-sub">Three fictional examples follow the same loop: source material → reviewable facts → grounded response → human edit.</p>
+      </div>
       <div class="demo-shell">
         <div class="case-list" role="tablist" aria-label="Choose a use case">
-          <button class="case-tab active" role="tab" aria-selected="true" data-case="maker"><span class="case-index">01</span><span><strong>Independent maker</strong><small>Product, materials &amp; delivery</small></span><span class="tab-arrow">↗</span></button>
-          <button class="case-tab" role="tab" aria-selected="false" data-case="studio"><span class="case-index">02</span><span><strong>Creative studio</strong><small>Scope, process &amp; boundaries</small></span><span class="tab-arrow">↗</span></button>
-          <button class="case-tab" role="tab" aria-selected="false" data-case="coach"><span class="case-index">03</span><span><strong>Local food business</strong><small>Menu, allergens &amp; booking</small></span><span class="tab-arrow">↗</span></button>
-          <div class="demo-disclaimer"><span>✳</span><p>Interactive demo uses fictional businesses and sample content. No account, AI call or data submission.</p></div>
+          <button class="case-tab active" role="tab" aria-selected="true" data-case="maker"><span class="case-index">01</span><span><strong>Independent maker</strong><small>Care, delivery &amp; product questions</small></span><span class="tab-arrow">→</span></button>
+          <button class="case-tab" role="tab" aria-selected="false" data-case="studio"><span class="case-index">02</span><span><strong>Creative studio</strong><small>Timing, scope &amp; boundaries</small></span><span class="tab-arrow">→</span></button>
+          <button class="case-tab" role="tab" aria-selected="false" data-case="coach"><span class="case-index">03</span><span><strong>Local food business</strong><small>Booking, group size &amp; allergies</small></span><span class="tab-arrow">→</span></button>
+          <div class="demo-disclaimer"><p>Interactive demo uses fictional businesses and sample content. It runs entirely in your browser: no AI call, data collection, account, or backend connection.</p></div>
         </div>
         <div class="case-stage" role="tabpanel" aria-live="polite">
           <div class="case-topline"><div><span class="live-dot"></span><span id="case-category">PRODUCT NOTES · SAMPLE</span></div><span id="case-brand" class="case-brand">Little Fern Workshop</span></div>
           <div class="journey">
             <div class="journey-rail" aria-label="Use case steps">
-              <button class="journey-step current" data-step="0"><span>1</span><small>Source</small></button><span></span>
-              <button class="journey-step" data-step="1"><span>2</span><small>Review</small></button><span></span>
-              <button class="journey-step" data-step="2"><span>3</span><small>Reply</small></button><span></span>
+              <button class="journey-step current" data-step="0"><span>1</span><small>Source</small></button><i></i>
+              <button class="journey-step" data-step="1"><span>2</span><small>Review</small></button><i></i>
+              <button class="journey-step" data-step="2"><span>3</span><small>Reply</small></button><i></i>
               <button class="journey-step" data-step="3"><span>4</span><small>Refine</small></button>
             </div>
             <div class="journey-content">
@@ -78,11 +214,37 @@
           <div class="case-footer"><span>FICTIONAL SAMPLE CONTENT</span><span>DEMO MODE <span class="footer-dot"></span></span></div>
         </div>
       </div>
-      <p class="demo-note">This public preview is a static, scripted walkthrough. It does not call a model or connect to the local application backend.</p>
     </section>
 
-    <section class="closing-section"><div class="section-wrap closing-inner"><p class="eyebrow">MAKE YOUR KNOWLEDGE USEFUL</p><h2>Keep the source.<br><em>Find the right words.</em></h2><a class="primary-link light-link" href="#stories">Explore the use cases <span>↑</span></a><div class="closing-stamp">F<span>·</span>S</div></div></section>
+    <!-- STATUS -->
+    <section id="status" class="section wrap center">
+      <h2>Project Status &amp; <span class="hl">Plans</span></h2>
+      <p class="section-sub">What has been verified, and what comes next.</p>
+      <div class="plan-grid">
+        <article class="plan featured"><span class="ribbon">Verified Live</span><p class="plan-tag">Live Telegram test</p><h3>Booking answer</h3><p>The bot answered a booking question from two confirmed facts. The matching local Harness job completed.</p></article>
+        <article class="plan done"><p class="plan-tag">Verified offline</p><h3>Bridge checks</h3><p>A simulated request completed, and a clear error returned when Harness was unavailable.</p></article>
+        <article class="plan"><p class="plan-tag">Planned</p><h3>Harder questions</h3><p>Test missing or conflicting facts with real requests, and add delivery, returns and service scope.</p></article>
+        <article class="plan"><p class="plan-tag">Planned</p><h3>Fewer hallucinations</h3><p>Check drafts against confirmed facts, filter unrelated history, and ask when evidence is missing. Measure before and after.</p></article>
+        <article class="plan"><p class="plan-tag">Planned</p><h3>Role-based access</h3><p>Group members can ask. Only authorised admins edit facts, settings or group links, enforced on the server.</p></article>
+        <article class="plan"><p class="plan-tag">Planned</p><h3>Persistent bot</h3><p>A long-running deployment, named owners for each linked group, and a public invite or QR code.</p></article>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section wrap cta">
+      <h2>Keep the Source. <span class="hl">Find the Right Words.</span></h2>
+      <p class="section-sub">The web application runs at fieldnote.proairesis.digital. This page is a static walkthrough, and stays available while the bot services are offline.</p>
+      <div class="hero-actions center-actions">
+        <a class="pill pill-solid" href="https://fieldnote.proairesis.digital/">Open the App</a>
+        <a class="pill pill-outline" href="https://github.com/menjunyi/fieldnote-studio">View on GitHub</a>
+      </div>
+    </section>
   </main>
-  <footer class="site-footer section-wrap"><a class="brand footer-brand" href="#top"><span class="brand-mark">F</span><span>fieldnote<span class="brand-light"> studio</span></span></a><span>© 2026 Fieldnote Studio · A product concept</span><a href="https://github.com/menjunyi/fieldnote-studio">View project <span>↗</span></a></footer>
+
+  <footer class="site-footer wrap">
+    <a class="brand" href="#top">Fieldnote<span>Studio</span></a>
+    <span>© 2026 Fieldnote Studio · All sample businesses and messages are fictional.</span>
+    <a href="https://github.com/menjunyi/fieldnote-studio">GitHub ↗</a>
+  </footer>
 </body>
 </html>
