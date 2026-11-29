@@ -57,7 +57,7 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);overflow
   <h2>Harness, a site it helped build, <span>and a bot.</span></h2>
   <div class="grid">
     <div class="cell"><b>Junyi Men</b><span>AgentAU Workbench, the Fieldnote app, production deploy and this site</span></div>
-    <div class="cell"><b>Classaspen</b><span>Fieldnote ↔ Harness job bridge (/api/fieldnote/jobs)</span></div>
+    <div class="cell"><b>Minghan Li</b><span>Fieldnote ↔ Harness job bridge (/api/fieldnote/jobs)</span></div>
     <div class="cell"><b>Haolan Pan</b><span>First Telegram bot, connected straight to Agentaus</span></div>
     <div class="cell"><b>Congyu Liu</b><span>Hallucination dataset and live evaluation, Telegram test evidence</span></div>
   </div>
@@ -399,7 +399,7 @@ const CH = [
     ['What’s next', 'Launch day isn’t the finish line.', 'A digital colleague for small teams: one that knows the business, follows the rules and keeps improving.'],
   ]},
 ];
-const BEAT = 5.2, TRANS = 1.3, CHLEN = BEAT*3, TOTAL = CH.length*CHLEN, TEAM_AT = TOTAL;
+const SPEED = 2, BEAT = 5.2, TRANS = 1.3, CHLEN = BEAT*3, TOTAL = CH.length*CHLEN, TEAM_AT = TOTAL;
 
 const rtA = new THREE.WebGLRenderTarget(1,1), rtB = new THREE.WebGLRenderTarget(1,1);
 const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
@@ -472,8 +472,8 @@ function showCaption(ci, bi){
 
 function frame(now){
   const dt = clamp((now - last)/1000, 0, .1); last = now;
-  if (playing) { T += dt; if (T >= TEAM_AT) { T = TEAM_AT; setPlaying(false); } }
-  const time = reduce ? 0 : now/1000;
+  if (playing) { T += dt*SPEED; if (T >= TEAM_AT) { T = TEAM_AT; setPlaying(false); } }
+  const time = reduce ? 0 : now/1000*SPEED;
   bar.style.width = (clamp(T/TOTAL,0,1)*100) + '%';
   const atTeam = T >= TEAM_AT;
   team.classList.toggle('show', atTeam); team.setAttribute('aria-hidden', atTeam ? 'false' : 'true');

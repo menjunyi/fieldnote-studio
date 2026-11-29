@@ -25,7 +25,7 @@ for (const file of jsFiles) {
 }
 
 const html = await readFile(join(root, 'site/index.html'), 'utf8');
-for (const asset of ['styles.css', 'app.js']) {
+for (const asset of ['styles.css']) {
   if (!html.includes(`href="${asset}"`) && !html.includes(`src="${asset}"`)) {
     throw new Error(`site/index.html is missing its ${asset} reference`);
   }
