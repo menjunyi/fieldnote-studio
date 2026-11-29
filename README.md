@@ -4,7 +4,7 @@ Fieldnote Studio helps small businesses answer recurring customer questions in T
 
 For example, a café can record that group bookings are limited to eight guests and must be requested at least two days in advance. A staff member can ask about the booking policy in a linked Telegram group, and the bot replies to the original message with those conditions. When the business information is incomplete, the goal is to make the gap clear so staff can follow up.
 
-The Telegram integration links each test group to a business profile in Fieldnote. Fieldnote sends the question and the business’s confirmed facts to AgentAU Workbench, which calls the Agentaus API. We have verified this workflow end to end in a local WSL2 test group. The browser walkthrough below shows how source materials become reviewable facts and customer replies.
+The Telegram integration links each test group to a business profile in Fieldnote. Fieldnote sends the question and the business’s confirmed facts to AgentAU Workbench, which calls the Agentaus API. We have verified this workflow end to end in a local WSL2 test group. The GitHub Pages walkthrough introduces the same workflow through fictional examples that run entirely in the browser.
 
 ## Project status and plans
 
@@ -66,6 +66,8 @@ The [interactive demo](https://menjunyi.github.io/fieldnote-studio/) has three f
 - **Local food business:** booking timing, group size, and a safety-sensitive allergy question.
 
 Each example follows source material → reviewable facts → grounded response → human edit. The demo runs entirely in your browser. It does not use AI, collect data, create an account, or connect to the application backend.
+
+GitHub Pages hosts this static walkthrough. Live /ask replies are handled by the Telegram Bot, the Fieldnote backend, and AgentAU Workbench, which calls Agentaus. To verify that the bot is online, send /ask in a linked test group and check for a reply attached to the original message. The Pages site can remain available while the bot services are offline.
 
 ## Run the local application
 
