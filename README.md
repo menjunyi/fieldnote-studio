@@ -43,7 +43,7 @@ The Node application deploys separately through the Mac updater after GitHub val
 3. Workbench runs the Harness job and calls the Agentaus API.
 4. The Bot checks the job status and posts the result as a reply to the original Telegram message.
 
-`main` contains the website and public walkthrough. The tested Telegram–Harness implementation is on `feat/telegram-harness`. `telegram-agentaus` contains a separate integration that calls Agentaus through Fieldnote. Website hallucination experiments are on `reduce-hallucinations`.
+`main` contains the website and public walkthrough. The tested Telegram–Harness implementation is on [`feat/telegram-harness`](https://github.com/menjunyi/fieldnote-studio/tree/feat/telegram-harness). `telegram-agentaus` contains a separate integration that calls Agentaus through Fieldnote. Website hallucination experiments are on `reduce-hallucinations`.
 
 ## Roles and access
 
