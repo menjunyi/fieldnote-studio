@@ -1,85 +1,96 @@
 # Fieldnote Studio
 
-Fieldnote Studio helps small businesses answer recurring customer questions in Telegram using information their team has reviewed and confirmed. Staff can ask the bot about booking limits, delivery times, or what a service includes without searching through documents and chat history for each question.
+An Agentaus-powered customer-service chatbot for small businesses, with Telegram as the example interface for the early prototype.
 
-For example, a café can record that group bookings are limited to eight guests and must be requested at least two days in advance. A staff member can ask about the booking policy in a linked Telegram group, and the bot replies to the original message with those conditions. When the business information is incomplete, the goal is to make the gap clear so staff can follow up.
+- **Status** · Early prototype with live Telegram verification on Ubuntu WSL2
+- **Application** · Node.js web app and Telegram integration
+- **AI provider** · Agentaus API
 
-The Telegram integration links each test group to a business profile in Fieldnote. Fieldnote sends the question and the business’s confirmed facts to AgentAU Workbench, which calls the Agentaus API. We have verified this workflow end to end in a local WSL2 test group. The GitHub Pages walkthrough introduces the same workflow through fictional examples that run entirely in the browser.
+Fieldnote helps small teams answer recurring questions about bookings, delivery, returns, and service terms. Staff record and confirm their business rules in Fieldnote, then ask the chatbot for a reply. For example, a café can confirm that group bookings are limited to eight guests and require at least two days’ notice. A staff member can ask about those rules in a linked Telegram group and receive a reply attached to the original message.
 
-## Project status and plans
+## Current project status
 
-The Telegram prototype has been tested end to end on Ubuntu WSL2. Telegram delivered an addressed question to Fieldnote through the bot. Fieldnote loaded the confirmed facts for the linked test business, Workbench called Agentaus, and the bot returned the generated answer as a reply to the original message.
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Telegram chatbot | Verified in a live local test | The chatbot replied to the original message with both confirmed booking conditions. The corresponding Harness job completed. |
+| Telegram bridge | Verified offline | A simulated job completed and an unavailable Harness returned a clear error. |
+| Hallucination evaluation | Initial live comparison completed on a separate branch | The website evaluation identified unsupported contact details, policy claims, and an invented customer requirement. [Evaluation findings and screenshots](https://github.com/menjunyi/fieldnote-studio/blob/reduce-hallucinations/README.md#live-hallucinations-observed) |
+| Persistent hosting and administrative controls | Planned | The current Telegram evidence covers a local test deployment. The roadmap below describes the next steps. |
 
-| Status | Work |
-| --- | --- |
-| Verified in a live Telegram test | The bot answered a booking question using two confirmed facts: a maximum of eight guests and at least two days' notice. The matching local Harness job completed. |
-| Verified offline | The bridge completed a simulated request and returned a clear error when Harness was unavailable. |
-| Planned | Test missing or conflicting facts with real Telegram requests, and expand the scenarios to delivery, returns, and service scope. |
-| Planned | Reduce hallucinations by checking draft replies against confirmed business facts, filtering unrelated conversation history, and asking for clarification when evidence is missing or conflicting. Measure the hallucination rate and reply delivery rate before and after these changes. |
-| Planned | Add role-based access control. Members of a linked Telegram group can ask questions. Only authorized administrators can edit sensitive business facts, change bot behavior and settings, or manage group-to-business links. Enforce these checks on the server. |
-| Planned | Set up a persistent bot deployment, document who manages each linked group, and publish an invite or QR code for the team-managed bot. Keep the Workbench controller on loopback. |
+## Current deployment
 
-## Example Telegram interaction
+| Environment | Entry point | Purpose |
+| --- | --- | --- |
+| GitHub Pages | [Public interactive walkthrough](https://menjunyi.github.io/fieldnote-studio/) | Explore fictional business scenarios in the browser. |
+| Fieldnote web application | [Fieldnote deployment](https://fieldnote.proairesis.digital/) or `http://127.0.0.1:4327` locally | Manage business facts and generate website reply drafts with a configured gateway. |
+| Local Telegram integration | An addressed `/ask` in a linked test group | Run the Bot, Fieldnote, and Workbench together on Linux or Ubuntu WSL2. [Local integration guide](https://github.com/menjunyi/fieldnote-studio/blob/feat/telegram-harness/README-TELEGRAM-HARNESS.md) |
 
-In the live test, a group member asked about the maximum booking size and how far ahead to request a booking. The test bot replied directly to the original message with the two confirmed conditions. The screenshot shows the initial service error and the successful retry after Fieldnote restarted.
+GitHub Pages publishes the static walkthrough. Its three sample scenarios cover an independent maker’s care and delivery policies, a creative studio’s project scope, and a food business’s booking and allergy limitations. Each scenario shows the source, the facts a person can review, and a sample reply they can edit. Live `/ask` requests use the separately running Bot and backend services. A reply to the original Telegram message is the check for Bot availability. [Walkthrough scenarios](docs/use-cases.md)
 
-![Telegram screenshot showing the test bot replying that group bookings accept up to eight guests and require at least two days' advance notice](docs/images/telegram-booking-reply.png)
+The Node application deploys separately through the Mac updater after GitHub validates `main`. Its runtime data and credentials are stored outside the public repository. [Production deployment](docs/deployment.md)
 
-The live result used Fieldnote Studio 85389a7 and AgentAU Workbench 0540729 on WSL2. The screenshot shows the temporary test bot @FieldnoteHarnessJoeBot, which was removed from the test group after verification.
+## System functionality
 
-An earlier test with the team’s @AgentausTestBot shows a customer-facing draft that states the eight-person booking limit. This screenshot documents that earlier reply.
+- **Business knowledge** — Review source material, confirm business facts, and keep relevant conditions or exceptions with each fact.
+- **Website replies** — Generate drafts from confirmed facts, revise wording, and review saved replies for the selected business.
+- **Telegram prototype** — Receive an addressed `/ask` from the linked test group, select its business facts, and reply to the original Telegram message.
+- **Operational checks** — Inspect Harness job status and use the test records to distinguish a confirmed answer, missing evidence, and a service failure.
 
-![AgentausTestBot replying to the original Telegram message with an eight-person group booking limit](docs/images/agentaus-testbot-booking-reply.png)
+## Architecture
 
-### Live test issue and retry
+1. The Telegram Bot reads the addressed question from the test group.
+2. Fieldnote resolves the group’s linked business profile and submits the question and confirmed facts to AgentAU Workbench.
+3. Workbench runs the Harness job and calls the Agentaus API.
+4. The Bot checks the job status and posts the result as a reply to the original Telegram message.
 
-- **09:35 AEDT, team Bot.** The request to @AgentausTestBot had no visible reply when checked. The run did not have access to that bot’s operator logs, so the cause and recovery remain unverified.
-- **09:48 AEDT, local test Bot.** @FieldnoteHarnessJoeBot replied to the original message with “Fieldnote could not run this request through Harness.” A subsequent check found that the local Fieldnote HTTP service was no longer listening. The reason the process exited remains unknown.
-- **09:50 AEDT, local retry.** After Fieldnote restarted, a new request completed in the local Harness. The bot replied to the original message with the confirmed limit of eight guests and the requirement to book at least two days ahead.
+`main` contains the website and public walkthrough. The tested Telegram–Harness implementation is on `feat/telegram-harness`. `telegram-agentaus` contains a separate integration that calls Agentaus through Fieldnote. Website hallucination experiments are on `reduce-hallucinations`.
 
-![Telegram test sequence showing an unanswered team bot request, a local service error, and a successful retry after restart](docs/images/telegram-harness-error-and-retry.png)
+## Roles and access
 
-## How to use the Telegram bot
+The Telegram prototype links a test group to a specific business profile. Store only business facts suitable for sharing with that group. The planned access model allows group members to ask questions and reserves edits to sensitive facts, Bot settings, and group bindings for authorised administrators. Those changes will be checked on the server.
 
-### For group members
+## Quick start
 
-1. Ask your group administrator for the team-managed bot's invite link or QR code. If you have a QR code, scan it to open the bot in Telegram.
-2. If the bot has yet to join the group, select **Add to Group** on its Telegram profile, or ask a group administrator to add it.
-3. In a group that the team has linked to a Fieldnote business profile, send an addressed command. Replace YourBotUsername with the bot's actual Telegram username.
+### Run the website locally
 
-       /ask@YourBotUsername What is the maximum group size for a booking?
-
-4. Look for a reply attached to your original message.
-
-The invite or QR code opens Telegram. The team still needs to connect the group to the correct Fieldnote business profile and run the bot before it can answer.
-
-### For operators
-
-Create or select the business in Fieldnote, confirm the facts the bot may use, and link the test group's Telegram chat ID to that business. Start Workbench, Fieldnote, and the Telegram Bot on the same Linux or WSL host. Keep the BotFather token, Agentaus API key, and service tokens private. For configuration and troubleshooting, use the instructions from the tested integration revision. [Telegram and Harness setup](https://github.com/menjunyi/fieldnote-studio/blob/85389a765727dfa56d64aef302a8f7dd4f49b868/README-TELEGRAM-HARNESS.md)
-
-## Try the public demo
-
-The [interactive demo](https://menjunyi.github.io/fieldnote-studio/) has three fictional end-to-end examples:
-
-- **Independent maker:** care guidance, delivery terms, and a customer product question.
-- **Creative studio:** project timing, scope, included copywriting, and a request that needs a clear boundary.
-- **Local food business:** booking timing, group size, and a safety-sensitive allergy question.
-
-Each example follows source material → reviewable facts → grounded response → human edit. The demo runs entirely in your browser. It does not use AI, collect data, create an account, or connect to the application backend.
-
-GitHub Pages hosts this static walkthrough. Live /ask replies are handled by the Telegram Bot, the Fieldnote backend, and AgentAU Workbench, which calls Agentaus. To verify that the bot is online, send /ask in a linked test group and check for a reply attached to the original message. The Pages site can remain available while the bot services are offline.
-
-## Run the local application
-
-Requirements: Node.js 22 or newer. The application uses Node built-ins and does not require a package install.
+Use Node.js 22 or newer. The Node application starts with built-in modules.
 
 ```sh
+git clone https://github.com/menjunyi/fieldnote-studio.git
+cd fieldnote-studio
 node app/server.js
 ```
 
-Open `http://127.0.0.1:4327`. The local application persists to `data/` by default. Set `FIELDNOTE_DATA_DIR` to use a different private data directory. `NEXORA_DATA_DIR` is accepted as a legacy alias for the existing local service. AI generation only works when a server-side Agentaus gateway URL and key are configured; never put the key in browser code or commit it.
+Open [the local application](http://127.0.0.1:4327/). Set the gateway variables below to enable live AI generation. To try the fictional scenarios, open the public walkthrough.
 
-## Development checks
+### Use the Telegram Bot
+
+1. Ask the group administrator for the invite link or QR code for the team-managed Bot. Scan the QR code to open Telegram if one is available.
+2. On the Bot’s Telegram profile, choose **Add to Group**, or ask an administrator to add it. The operator must bind that group to the correct Fieldnote business profile and start the services.
+3. In the linked group, replace `YourBotUsername` with the active Bot’s username and send this command.
+
+   ```text
+   /ask@YourBotUsername What is the maximum group size for a booking?
+   ```
+
+4. Check for a reply attached to your original message.
+
+For local setup, operators need Node.js, Python 3, a running Workbench profile, a dedicated Telegram test group, and their own credentials. Run Workbench, Fieldnote, and the Bot in the same Linux or WSL environment and keep the Workbench controller on loopback. [Three-service setup and test instructions](https://github.com/menjunyi/fieldnote-studio/blob/feat/telegram-harness/README-TELEGRAM-HARNESS.md)
+
+## Data persistence and configuration
+
+| Setting | Purpose |
+| --- | --- |
+| `AGENTAUS_BASE_URL` | Server-side gateway base URL used for website generation. |
+| `AGENTAUS_API_KEY` | Credential for the configured gateway. Keep it out of source control and browser code. |
+| `AGENTAUS_MODEL` | Optional model name. The website client defaults to `agentaus`. |
+| `FIELDNOTE_DATA_DIR` | Storage for local application data. Defaults to `data/`. `NEXORA_DATA_DIR` is recognised for older installations. |
+
+For Telegram, configure the test group ID, business ID, BotFather token, and bridge credentials as described in the [integration guide](https://github.com/menjunyi/fieldnote-studio/blob/feat/telegram-harness/README-TELEGRAM-HARNESS.md). Keep provider keys, Bot tokens, uploaded material, and runtime data outside Git.
+
+## Verification and testing
+
+Run the main-branch checks from the repository root.
 
 ```sh
 npm run check
@@ -87,18 +98,57 @@ npm test
 npm run build:site
 ```
 
-The CI workflow runs checks and builds the demo on GitHub-hosted runners. Pushes to `main` publish the static walkthrough to GitHub Pages. After GitHub reports the current `main` commit passed validation, a local updater on the production Mac deploys the Node application to [fieldnote.proairesis.digital](https://fieldnote.proairesis.digital/).
+### Live Telegram verification
 
-## Deployment
+The live test used Fieldnote `85389a7` and Workbench `0540729` on Ubuntu WSL2. At 09:50 AEDT, `@FieldnoteHarnessJoeBot` replied to the original booking question with the eight-person limit and two days’ notice, and the matching Harness job reached `completed`. The temporary Bot was removed from the group after verification. [Test steps and redacted logs](https://github.com/menjunyi/fieldnote-studio/blob/feat/telegram-harness/README-TELEGRAM-HARNESS.md)
 
-The application runs at [fieldnote.proairesis.digital](https://fieldnote.proairesis.digital/) on a Mac mini behind the Sydney HTTPS relay. Its Node server handles accounts, data, file parsing and generation through the original app's private Agentaus gateway. Production data and credentials stay outside this repository. GitHub Pages hosts the static fictional walkthrough. See [production deployment](docs/deployment.md) for setup and availability requirements.
+An earlier reply from the team Bot `@AgentausTestBot` shows the eight-person limit in a customer-facing draft.
 
-All sample businesses and customer messages in `site/` are fictional. Runtime data, local harness files, uploaded material, secrets, and internal acceptance notes are excluded from the public repository.
+![AgentausTestBot’s earlier reply stating the eight-person group booking limit](docs/images/agentaus-testbot-booking-reply.png)
 
-## Project map
+### Live issue and retry
 
-- `site/` — static, interactive public demo and its fictional sample cases.
-- `app/`, `routes/`, `lib/`, `public/` — local Node application, API routes, persistence and UI.
-- `tests/` — isolated offline regression checks.
-- `docs/use-cases.md` — scenario boundaries and acceptance examples.
-- `docs/ci-scope.md` — what the pipeline checks and which historical suites remain outside its gate.
+- **09:35 AEDT** · A request to `@AgentausTestBot` had no visible reply when checked. Its operator logs were unavailable, so the cause and recovery remain unverified.
+- **09:48 AEDT** · The local test Bot returned “Fieldnote could not run this request through Harness.” A subsequent check found Fieldnote had stopped listening. The exit cause remains unknown.
+- **09:50 AEDT** · A new request completed after restarting Fieldnote, and the local Bot returned both confirmed booking conditions.
+
+![Telegram transcript showing the unanswered request, local service error, and successful retry](docs/images/telegram-harness-error-and-retry.png)
+
+### Offline checks and live hallucination evaluation
+
+The offline Telegram bridge test used simulated Telegram and model responses. The separate live website evaluation ran 24 questions through Agentaus and found unsupported claims that passed review. That evaluation applies to the website reply workflow. [Case IDs, model replies, and evidence screenshots](https://github.com/menjunyi/fieldnote-studio/blob/reduce-hallucinations/README.md#live-hallucinations-observed) · [CI coverage](docs/ci-scope.md)
+
+## Repository structure
+
+| Path | Responsibility |
+| --- | --- |
+| `app/` | Node.js HTTP server and application entry point. |
+| `routes/` | Application API routes and business workflows. |
+| `lib/` | Agentaus client, persistence, and materials processing. |
+| `public/` | Website interface and static assets for the Node app. |
+| `site/` | Public GitHub Pages walkthrough and fictional scenarios. |
+| `tests/` | Automated application regression checks. |
+| `docs/` | Use cases, deployment guidance, and screenshots. |
+
+## Delivery roadmap
+
+| Stage | Status | Outcome |
+| --- | --- | --- |
+| Business facts and public walkthrough | Available | Show how source material becomes confirmed facts and an editable reply. |
+| Telegram–Harness integration | Locally verified | Verify a real Agentaus reply in Telegram and its matching Harness completion. |
+| Response reliability | In progress | Add deterministic checks for unconfirmed contact details, require support for policy claims and customer obligations, and test missing or conflicting facts. Track hallucination and reply delivery rates together. |
+| Role-based permissions | Planned | Give authorised administrators control over sensitive business facts, Bot settings, and group bindings. |
+| Persistent Bot hosting | Planned | Keep the necessary Bot services available, assign operational ownership, and publish an invite link or QR code for the team-managed Bot. |
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Website does not open | Confirm the Node server is running and port 4327 is available. Check `/health` on the local server. |
+| Website generation is unavailable | Check the server-side gateway URL and API key. Verify a model request after the service starts. |
+| The Bot does not reply | Confirm the group binding and addressed `/ask`, then check the Bot, Fieldnote, and Harness logs for the same request. |
+| The Bot returns a Harness error | Check that Fieldnote and Workbench are listening and that the operator has configured matching service credentials. |
+
+## Scope and limitations
+
+Fieldnote Studio is an early prototype. Telegram is the example interface tested so far, and the live evidence covers a local test group with fictional business facts. Persistent hosting, administrator-only Bot configuration, and further hallucination safeguards are planned. Staff should review customer-facing replies when the evidence is incomplete or the answer carries a business commitment.
